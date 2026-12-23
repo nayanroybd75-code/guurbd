@@ -12,8 +12,7 @@ let orderSeq = 8401;
 
 app.use(express.json());
 
-// Lightweight mock API endpoints matching the prebuilt frontend's requests
-// Returns ok:true with null settings so the frontend keeps its bundled defaults
+// Fallback API endpoint returning default settings if Firebase client bridge is bypassed
 app.get('/api/settings', (req, res) => {
   res.json({
     ok: true,
@@ -33,8 +32,13 @@ app.get('/api/settings', (req, res) => {
         topBanner: true,
         hero: true,
         kuasha: true,
+        journey: true,
+        catalog: true,
         about: true,
         quality: true,
+        checkout: true,
+        footer: true,
+        stickyBar: true,
       },
       integrations: {
         meta: { enabled: false, pixelId: '' },

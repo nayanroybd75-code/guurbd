@@ -279,7 +279,26 @@
   </div>
 
   <script type="module">
-    import { formatBDT, toBnDigits } from '/public-defaults.js';
+    import { formatBDT, mergeSettings, sanitizeHexColor, sanitizeHref, toBnDigits } from '/public-defaults.js';
+
+    try {
+      const cached = localStorage.getItem('serakhabar_admin_settings');
+      if (cached) {
+        const s = mergeSettings(JSON.parse(cached));
+        const root = document.documentElement.style;
+        root.setProperty('--bg', sanitizeHexColor(s.customization.theme.bgColor, '#fdf8ee'));
+        root.setProperty('--paper', sanitizeHexColor(s.customization.theme.surfaceColor, '#fffdf8'));
+        root.setProperty('--ink', sanitizeHexColor(s.customization.theme.inkColor, '#3a1d0f'));
+        root.setProperty('--muted', sanitizeHexColor(s.customization.theme.mutedColor, '#6f5242'));
+        root.setProperty('--accent', sanitizeHexColor(s.customization.theme.ctaBg, '#a63d24'));
+        root.setProperty('--accent-dark', sanitizeHexColor(s.customization.theme.primaryColor, '#7d2c18'));
+        const logoImg = document.querySelector('.brand img');
+        const safeLogo = sanitizeHref(s.content.mainLogo, '');
+        if (logoImg && safeLogo) {
+          logoImg.src = safeLogo.startsWith('http') || safeLogo.startsWith('/') ? safeLogo : `/${safeLogo}`;
+        }
+      }
+    } catch {}
 
     const raw = sessionStorage.getItem('lastOrder');
     const rawItems = sessionStorage.getItem('lastOrderItems');

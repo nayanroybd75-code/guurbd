@@ -174,7 +174,11 @@
         },
         "sections": {
           "type": "object",
-          "description": "Visibility toggles for storefront sections."
+          "description": "Visibility toggles for storefront sections (topBanner, hero, kuasha, journey, catalog, about, quality, checkout, footer, stickyBar)."
+        },
+        "customization": {
+          "type": "object",
+          "description": "Full website editor customization settings: theme colors/fonts/presets, banner style/speed, hero text/video, catalog headings, about/recipe text, checkout memo labels, footer/contact/social links, sticky bar text, SEO title/description/favicon, and bounded custom CSS."
         },
         "integrations": {
           "type": "object",

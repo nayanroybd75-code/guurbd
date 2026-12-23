@@ -16,8 +16,21 @@ import {
   DEFAULT_SETTINGS,
   OperationType,
   handleFirestoreError,
+  mergeSettings,
   normalizePhone,
 } from '/public-defaults.js';
+
+let customizerFnPromise = null;
+function notifyCustomizer(settings) {
+  if (!customizerFnPromise) {
+    customizerFnPromise = import('/store-customizer.js')
+      .then((m) => m.applyStoreCustomization)
+      .catch(() => null);
+  }
+  customizerFnPromise.then((fn) => {
+    if (typeof fn === 'function') fn(settings);
+  });
+}
 
 const originalFetch = (window.__SK_ORIG_FETCH__ || window.fetch).bind(window);
 
@@ -85,33 +98,19 @@ async function loadSettingsFromDb(force = false) {
     const { db } = await initFirebase();
     const snap = await getDoc(doc(db, 'settings', 'store'));
     if (!snap.exists()) {
-      cachedSettings = DEFAULT_SETTINGS;
-      return DEFAULT_SETTINGS;
+      cachedSettings = mergeSettings(DEFAULT_SETTINGS);
+      notifyCustomizer(cachedSettings);
+      return cachedSettings;
     }
     const data = snap.data();
-    cachedSettings = {
-      maintenance: Boolean(data.maintenance),
-      deliveryCharge: typeof data.deliveryCharge === 'number' ? data.deliveryCharge : 100,
-      content: {
-        ...DEFAULT_SETTINGS.content,
-        ...(data.content || {}),
-      },
-      branding: {
-        ...DEFAULT_SETTINGS.branding,
-        ...(data.branding || {}),
-      },
-      sections: {
-        ...DEFAULT_SETTINGS.sections,
-        ...(data.sections || {}),
-      },
-      integrations: {
-        ...DEFAULT_SETTINGS.integrations,
-        ...(data.integrations || {}),
-      },
-    };
+    cachedSettings = mergeSettings(data);
     if (data.updatedAt && typeof data.updatedAt.toMillis === 'function') {
       cacheVersion = String(data.updatedAt.toMillis());
     }
+    try {
+      localStorage.setItem('serakhabar_admin_settings', JSON.stringify(cachedSettings));
+    } catch { /* ignore */ }
+    notifyCustomizer(cachedSettings);
     return cachedSettings;
   } catch (err) {
     try {
@@ -119,7 +118,9 @@ async function loadSettingsFromDb(force = false) {
     } catch {
       // Fallback to bundled defaults
     }
-    return DEFAULT_SETTINGS;
+    const fallback = mergeSettings(DEFAULT_SETTINGS);
+    notifyCustomizer(fallback);
+    return fallback;
   }
 }
 
@@ -355,11 +356,31 @@ window.addEventListener('storage', (ev) => {
   if (ev.key === 'admin_products_updated' || ev.key === 'serakhabar_admin_settings') {
     cachedProducts = null;
     cachedSettings = null;
+    if (ev.key === 'serakhabar_admin_settings' && ev.newValue) {
+      try {
+        notifyCustomizer(mergeSettings(JSON.parse(ev.newValue)));
+      } catch { /* ignore */ }
+    }
     window.dispatchEvent(new CustomEvent('sk:cache-updated'));
   }
 });
 
-// Warm up Firestore connection and add subtle Admin link in footer
+// Defer customizer loading until after DOM is parsed so React hydration stays completely clean
+const startCustomizerAfterLoad = () => {
+  try {
+    const saved = localStorage.getItem('serakhabar_admin_settings');
+    notifyCustomizer(saved ? mergeSettings(JSON.parse(saved)) : mergeSettings(DEFAULT_SETTINGS));
+  } catch {
+    notifyCustomizer(mergeSettings(DEFAULT_SETTINGS));
+  }
+};
+if (document.readyState === 'complete') {
+  startCustomizerAfterLoad();
+} else {
+  window.addEventListener('load', startCustomizerAfterLoad, { once: true });
+}
+
+// Warm up Firestore connection (without racing ahead of hydration)
 initFirebase().catch(() => {});
 
 const injectFooterAdminLink = () => {

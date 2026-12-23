@@ -397,8 +397,155 @@
     .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
     .loading-inline { text-align: center; padding: 48px 16px; color: var(--muted); font-weight: 600; }
 
+    /* Website Editor Studio */
+    .editor-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .editor-subtabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      padding: 6px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .editor-subtab {
+      padding: 7px 13px;
+      border-radius: 8px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .editor-subtab:hover { background: rgba(166, 61, 36, 0.08); color: var(--ink); }
+    .editor-subtab.active { background: var(--brown); color: #fff; }
+    .editor-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .editor-layout.with-preview {
+      grid-template-columns: minmax(0, 1.05fr) minmax(340px, 0.95fr);
+    }
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .preset-card {
+      border: 2px solid var(--line);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 10px;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, transform 0.1s ease;
+    }
+    .preset-card:hover { border-color: var(--accent); }
+    .preset-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .preset-swatches { display: flex; gap: 4px; margin-bottom: 6px; }
+    .preset-swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.12); }
+    .preset-name { font-size: 12px; font-weight: 700; color: var(--brown); }
+    .color-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .color-row input[type="color"] {
+      width: 42px;
+      height: 38px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid #d9c5aa;
+      background: #fff;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .color-row .input { flex: 1; font-family: monospace; font-size: 13px; }
+    .preview-pane {
+      position: sticky;
+      top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .preview-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--brown);
+    }
+    .preview-body {
+      background: #e5dccb;
+      padding: 10px;
+      display: flex;
+      justify-content: center;
+    }
+    .preview-frame {
+      width: 100%;
+      height: 680px;
+      border: 1px solid #d5c1a6;
+      border-radius: 10px;
+      background: #fff;
+      transition: width 0.2s ease;
+    }
+    .preview-frame.mobile {
+      width: 390px;
+      max-width: 100%;
+    }
+    .code-area {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      min-height: 160px;
+      background: #fcfaf5;
+    }
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .range-row input[type="range"] { flex: 1; accent-color: var(--accent); }
+    .range-val { font-size: 12px; font-weight: 700; color: var(--brown); min-width: 52px; text-align: right; }
+    .section-group-title {
+      grid-column: 1 / -1;
+      margin-top: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--line);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--brown);
+    }
+
     /* Mobile Header */
     .mobile-bar { display: none; }
+    @media (max-width: 1180px) {
+      .editor-layout.with-preview { grid-template-columns: minmax(0, 1fr); }
+      .preview-pane { position: static; }
+      .preview-frame { height: 560px; }
+    }
     @media (max-width: 860px) {
       .shell { flex-direction: column; }
       .sidebar { position: static; width: 100%; height: auto; padding: 14px; }
@@ -452,6 +599,7 @@
         <button class="nav-btn active" data-tab="dashboard" type="button"><span>ড্যাশবোর্ড</span></button>
         <button class="nav-btn" data-tab="orders" type="button"><span>অর্ডারসমূহ</span><span class="pill" id="pending-count-pill">০</span></button>
         <button class="nav-btn" data-tab="products" type="button"><span>প্রোডাক্টসমূহ</span></button>
+        <button class="nav-btn" data-tab="editor" type="button"><span>ওয়েবসাইট এডিটর</span></button>
         <button class="nav-btn" data-tab="settings" type="button"><span>স্টোর সেটিংস</span></button>
         <button class="nav-btn" data-tab="admins" type="button"><span>এডমিন অ্যাক্সেস</span></button>
       </nav>
@@ -520,6 +668,316 @@
         </div>
       </section>
 
+      <!-- TAB: WEBSITE EDITOR -->
+      <section id="tab-editor" class="tab-panel hidden">
+        <div class="card">
+          <div class="editor-bar">
+            <div>
+              <h3 style="color:var(--brown);font-size:18px;">পূর্ণ ওয়েবসাইট ডিজাইন ও কাস্টমাইজেশন</h3>
+              <p style="color:var(--muted);font-size:13px;margin-top:2px;">রঙ, ফন্ট, ব্যানার, হিরো, টেক্সট, সেকশন, ফুটার, সোশ্যাল লিংক ও SEO পরিবর্তন করুন।</p>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <button id="ed-toggle-preview" class="btn btn-secondary btn-sm" type="button">লাইভ প্রিভিউ চালু</button>
+              <button id="ed-export-btn" class="btn btn-secondary btn-sm" type="button">এক্সপোর্ট JSON</button>
+              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                ইম্পোর্ট JSON
+                <input id="ed-import-input" type="file" accept=".json,application/json" class="hidden" />
+              </label>
+              <button id="ed-reset-btn" class="btn btn-danger btn-sm" type="button">ডিফল্টে রিসেট</button>
+              <button id="ed-save-btn" class="btn btn-primary" type="button">পরিবর্তন সংরক্ষণ করুন</button>
+            </div>
+          </div>
+
+          <div class="editor-subtabs" role="tablist" aria-label="Editor Sections">
+            <button type="button" class="editor-subtab active" data-ed-tab="theme">থিম ও রঙ</button>
+            <button type="button" class="editor-subtab" data-ed-tab="banner-hero">ব্যানার ও হিরো</button>
+            <button type="button" class="editor-subtab" data-ed-tab="sections">সেকশন দেখান/লুকান</button>
+            <button type="button" class="editor-subtab" data-ed-tab="content">ক্যাটালগ ও গল্প</button>
+            <button type="button" class="editor-subtab" data-ed-tab="checkout-footer">অর্ডার মেমো ও ফুটার</button>
+            <button type="button" class="editor-subtab" data-ed-tab="seo-css">SEO ও Custom CSS</button>
+          </div>
+
+          <div id="editor-layout" class="editor-layout">
+            <div id="editor-form-wrap">
+              <!-- SUBTAB: THEME -->
+              <div class="ed-panel" data-ed-panel="theme">
+                <div style="margin-bottom:10px;font-weight:800;color:var(--brown);font-size:14px;">রেডিমেড থিম প্রিসেট (এক ক্লিকে প্রয়োগ করুন)</div>
+                <div id="ed-presets" class="preset-grid"></div>
+                <div class="form-grid">
+                  <div class="field">
+                    <label for="ed-primaryColor">প্রাইমারি রঙ (Primary)</label>
+                    <div class="color-row"><input type="color" id="ed-primaryColor-pick" /><input type="text" id="ed-primaryColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-accentColor">অ্যাকসেন্ট রঙ (Accent)</label>
+                    <div class="color-row"><input type="color" id="ed-accentColor-pick" /><input type="text" id="ed-accentColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-bgColor">পেজ ব্যাকগ্রাউন্ড</label>
+                    <div class="color-row"><input type="color" id="ed-bgColor-pick" /><input type="text" id="ed-bgColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-surfaceColor">কার্ড ও সেকশন ব্যাকগ্রাউন্ড</label>
+                    <div class="color-row"><input type="color" id="ed-surfaceColor-pick" /><input type="text" id="ed-surfaceColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-inkColor">প্রধান টেক্সট রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-inkColor-pick" /><input type="text" id="ed-inkColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-mutedColor">হালকা টেক্সট রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-mutedColor-pick" /><input type="text" id="ed-mutedColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-ctaBg">অর্ডার বাটন ব্যাকগ্রাউন্ড</label>
+                    <div class="color-row"><input type="color" id="ed-ctaBg-pick" /><input type="text" id="ed-ctaBg" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-ctaText">অর্ডার বাটন টেক্সট রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-ctaText-pick" /><input type="text" id="ed-ctaText" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-footerBg">ফুটার ব্যাকগ্রাউন্ড রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-footerBg-pick" /><input type="text" id="ed-footerBg" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-buttonRadius">বাটন রাউন্ডনেস (Border Radius)</label>
+                    <div class="range-row">
+                      <input type="range" id="ed-buttonRadius" min="0" max="40" step="1" />
+                      <span class="range-val" id="ed-buttonRadius-val">999px</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-fontFamily">সাধারণ ফন্ট (Body Font)</label>
+                    <select id="ed-fontFamily" class="select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="ed-headingFont">শিরোনাম ফন্ট (Heading Font)</label>
+                    <select id="ed-headingFont" class="select"></select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUBTAB: BANNER & HERO -->
+              <div class="ed-panel hidden" data-ed-panel="banner-hero">
+                <div class="form-grid">
+                  <div class="section-group-title" style="margin-top:0;padding-top:0;border-top:0;">টপ অ্যানাউন্সমেন্ট ব্যানার (Marquee)</div>
+                  <div class="field full">
+                    <label for="ed-bannerText">ব্যানার টেক্সট</label>
+                    <input id="ed-bannerText" class="input" type="text" maxlength="200" />
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerBg">ব্যানার ব্যাকগ্রাউন্ড রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-bannerBg-pick" /><input type="text" id="ed-bannerBg" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerTextColor">ব্যানার টেক্সট রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-bannerTextColor-pick" /><input type="text" id="ed-bannerTextColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerSepColor">স্টার/সেপারেটর রঙ</label>
+                    <div class="color-row"><input type="color" id="ed-bannerSepColor-pick" /><input type="text" id="ed-bannerSepColor" class="input" maxlength="9" /></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerSep">সেপারেটর চিহ্ন</label>
+                    <input id="ed-bannerSep" class="input" type="text" maxlength="10" placeholder="✦" />
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerSpeed">স্ক্রল স্পিড (সেকেন্ড — কম হলে দ্রুত)</label>
+                    <div class="range-row">
+                      <input type="range" id="ed-bannerSpeed" min="8" max="60" step="1" />
+                      <span class="range-val" id="ed-bannerSpeed-val">24s</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-bannerFontSize">ফন্ট সাইজ (px)</label>
+                    <div class="range-row">
+                      <input type="range" id="ed-bannerFontSize" min="11" max="20" step="1" />
+                      <span class="range-val" id="ed-bannerFontSize-val">13px</span>
+                    </div>
+                  </div>
+                  <div class="field full">
+                    <div class="toggle-row">
+                      <div><span>ব্যানার স্ক্রলের সময় উপরে স্থির রাখুন (Sticky Top)</span><small>পেজ স্ক্রল করলেও টপ ব্যানার দেখা যাবে</small></div>
+                      <input id="ed-bannerSticky" class="switch" type="checkbox" />
+                    </div>
+                  </div>
+
+                  <div class="section-group-title">হিরো সেকশন (উপরের প্রধান অংশ)</div>
+                  <div class="field full">
+                    <label for="ed-mainLogo">লোগো URL</label>
+                    <input id="ed-mainLogo" class="input" type="text" maxlength="300" />
+                    <div class="img-picks" id="ed-logo-picks"></div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-logoWidth">লোগোর প্রস্থ (Width px)</label>
+                    <div class="range-row">
+                      <input type="range" id="ed-logoWidth" min="70" max="260" step="2" />
+                      <span class="range-val" id="ed-logoWidth-val">140px</span>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroNote">বাটনের নিচের ছোট নোট</label>
+                    <input id="ed-heroNote" class="input" type="text" maxlength="160" />
+                  </div>
+                  <div class="field full">
+                    <label for="ed-heroSubtitle">সাবটাইটেল টেক্সট (টিকারের পরে)</label>
+                    <input id="ed-heroSubtitle" class="input" type="text" maxlength="200" />
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroCtaText">হিরো বাটন টেক্সট</label>
+                    <input id="ed-heroCtaText" class="input" type="text" maxlength="80" />
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroCtaUrl">হিরো বাটন লিংক</label>
+                    <input id="ed-heroCtaUrl" class="input" type="text" maxlength="200" placeholder="#order" />
+                  </div>
+                  <div class="field">
+                    <div class="toggle-row">
+                      <div><span>হিরো ব্যাজ দেখান</span><small>বাটনের ঠিক উপরে অফার ব্যাজ</small></div>
+                      <input id="ed-heroShowBadge" class="switch" type="checkbox" />
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroBadgeText">ব্যাজ টেক্সট</label>
+                    <input id="ed-heroBadgeText" class="input" type="text" maxlength="100" />
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroVideoSelect">ভিডিও নির্বাচন করুন</label>
+                    <select id="ed-heroVideoSelect" class="select"></select>
+                  </div>
+                  <div class="field">
+                    <label for="ed-heroVideoUrl">অথবা কাস্টম ভিডিও URL (.mp4)</label>
+                    <input id="ed-heroVideoUrl" class="input" type="text" maxlength="300" />
+                  </div>
+                  <div class="field full">
+                    <div class="toggle-row">
+                      <div><span>হিরো ভিডিও লুকিয়ে রাখুন</span><small>শুধু লোগো, শিরোনাম ও বাটন দেখাবে</small></div>
+                      <input id="ed-heroHideVideo" class="switch" type="checkbox" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- SUBTAB: SECTIONS -->
+              <div class="ed-panel hidden" data-ed-panel="sections">
+                <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">যেকোনো সেকশন বন্ধ করলে তা ওয়েবসাইট থেকে সাথে সাথে লুকিয়ে যাবে এবং চালু করলে আবার দেখা যাবে।</p>
+                <div class="form-grid">
+                  <div class="toggle-row"><div><span>টপ অ্যানাউন্সমেন্ট ব্যানার</span><small>উপরের স্ক্রলিং অফার বার</small></div><input id="ed-sec-topBanner" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>হিরো সেকশন</span><small>লোগো, প্রধান শিরোনাম ও ভিডিও</small></div><input id="ed-sec-hero" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>কুয়াশা স্টোরি সেকশন</span><small>ভোরের কুয়াশা ও কোট</small></div><input id="ed-sec-kuasha" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>রসের পথ (Journey)</span><small>রস সংগ্রহ থেকে জ্বাল দেওয়ার যাত্রা</small></div><input id="ed-sec-journey" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>প্রোডাক্ট ক্যাটালগ</span><small>সব গুড়ের কার্ড ও অর্ডার তালিকা</small></div><input id="ed-sec-catalog" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>আমাদের কথা (About)</span><small>গল্প ও পরিচিতি কার্ড</small></div><input id="ed-sec-about" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>রেসিপি ও মান কার্ড (Quality)</span><small>গুড় দিয়ে কী করবেন কার্ড</small></div><input id="ed-sec-quality" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>অর্ডার মেমো / চেকআউট</span><small>ক্যাশ অন ডেলিভারি অর্ডার ফর্ম</small></div><input id="ed-sec-checkout" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>ফুটার সেকশন</span><small>কল, হোয়াটসঅ্যাপ ও নীতিমালা</small></div><input id="ed-sec-footer" class="switch" type="checkbox" /></div>
+                  <div class="toggle-row"><div><span>নিচের স্টিকি অর্ডার বার</span><small>স্ক্রলের সময় নিচে ভাসমান বার</small></div><input id="ed-sec-stickyBar" class="switch" type="checkbox" /></div>
+                </div>
+              </div>
+
+              <!-- SUBTAB: CONTENT (CATALOG & STORY) -->
+              <div class="ed-panel hidden" data-ed-panel="content">
+                <div class="form-grid">
+                  <div class="section-group-title" style="margin-top:0;padding-top:0;border-top:0;">রসের পথ ও ক্যাটালগ শিরোনাম</div>
+                  <div class="field"><label for="ed-journeyTitle">রসের পথ প্রধান শব্দ</label><input id="ed-journeyTitle" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-journeySub">রসের পথ সাব-লেবেল</label><input id="ed-journeySub" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-catalogTitle">ক্যাটালগ শিরোনাম</label><input id="ed-catalogTitle" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-catalogSub">ক্যাটালগ সাবটাইটেল</label><input id="ed-catalogSub" class="input" type="text" maxlength="220" /></div>
+
+                  <div class="section-group-title">আমাদের কথা (About)</div>
+                  <div class="field"><label for="ed-aboutHeading">শিরোনাম</label><input id="ed-aboutHeading" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-aboutLocation">অবস্থান / লোকেশন</label><input id="ed-aboutLocation" class="input" type="text" maxlength="120" /></div>
+                  <div class="field full"><label for="ed-aboutBody">বিস্তারিত গল্প</label><textarea id="ed-aboutBody" class="textarea" maxlength="600"></textarea></div>
+
+                  <div class="section-group-title">রেসিপি ও কোয়ালিটি কার্ড</div>
+                  <div class="field"><label for="ed-recipeBrand">কার্ডে ব্র্যান্ড নাম</label><input id="ed-recipeBrand" class="input" type="text" maxlength="100" /></div>
+                  <div class="field"><label for="ed-recipeAddress">কার্ডে ঠিকানা ও নম্বর</label><input id="ed-recipeAddress" class="input" type="text" maxlength="160" /></div>
+                  <div class="field"><label for="ed-recipeTitle">কার্ডের তালিকা শিরোনাম</label><input id="ed-recipeTitle" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-recipeFooter">নিচের শুভেচ্ছা টেক্সট</label><input id="ed-recipeFooter" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-recipeTotal">মোট স্বাদ/আইটেম নোট</label><input id="ed-recipeTotal" class="input" type="text" maxlength="100" /></div>
+                </div>
+              </div>
+
+              <!-- SUBTAB: CHECKOUT & FOOTER -->
+              <div class="ed-panel hidden" data-ed-panel="checkout-footer">
+                <div class="form-grid">
+                  <div class="section-group-title" style="margin-top:0;padding-top:0;border-top:0;">অর্ডার মেমো / চেকআউট</div>
+                  <div class="field"><label for="ed-coHeading">মেমো শিরোনাম</label><input id="ed-coHeading" class="input" type="text" maxlength="100" /></div>
+                  <div class="field"><label for="ed-coSubtitle">মেমো সাবটাইটেল</label><input id="ed-coSubtitle" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-coSerialLabel">সিরিয়াল লেবেল</label><input id="ed-coSerialLabel" class="input" type="text" maxlength="40" /></div>
+                  <div class="field"><label for="ed-coSerialNo">খাতা / সিরিয়াল নম্বর</label><input id="ed-coSerialNo" class="input" type="text" maxlength="20" /></div>
+                  <div class="field"><label for="ed-coPickTitle">পণ্য নির্বাচনের শিরোনাম</label><input id="ed-coPickTitle" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-coPickNote">পণ্য নির্বাচনের নোট</label><input id="ed-coPickNote" class="input" type="text" maxlength="120" /></div>
+                  <div class="field"><label for="ed-coSubmitText">সাবমিট বাটন টেক্সট</label><input id="ed-coSubmitText" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-coPolicyTitle">নীতিমালা শিরোনাম</label><input id="ed-coPolicyTitle" class="input" type="text" maxlength="100" /></div>
+                  <div class="field"><label for="ed-coSignoffTop">সাইন-অফ উপরের লাইন</label><input id="ed-coSignoffTop" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-coSignoffBrand">সাইন-অফ ব্র্যান্ড নাম</label><input id="ed-coSignoffBrand" class="input" type="text" maxlength="80" /></div>
+                  <div class="field full"><label for="ed-coWaMsg">হোয়াটসঅ্যাপ ডিফল্ট অর্ডার মেসেজ</label><input id="ed-coWaMsg" class="input" type="text" maxlength="240" /></div>
+
+                  <div class="section-group-title">ফুটার, যোগাযোগ ও সোশ্যাল লিংক</div>
+                  <div class="field full"><label for="ed-ftTagline">ফুটার ট্যাগলাইন</label><input id="ed-ftTagline" class="input" type="text" maxlength="220" /></div>
+                  <div class="field"><label for="ed-ftCallLabel">কল বাটন লেবেল</label><input id="ed-ftCallLabel" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-ftCallDisplay">প্রদর্শিত ফোন নম্বর</label><input id="ed-ftCallDisplay" class="input" type="text" maxlength="40" /></div>
+                  <div class="field"><label for="ed-ftWaLabel">হোয়াটসঅ্যাপ লেবেল</label><input id="ed-ftWaLabel" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-ftWaSub">হোয়াটসঅ্যাপ সাবটাইটেল</label><input id="ed-ftWaSub" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-ftTrustText">ট্রাস্ট ব্যাজ শিরোনাম</label><input id="ed-ftTrustText" class="input" type="text" maxlength="100" /></div>
+                  <div class="field"><label for="ed-ftTrustSub">ট্রাস্ট ব্যাজ সাব-নোট</label><input id="ed-ftTrustSub" class="input" type="text" maxlength="100" /></div>
+                  <div class="field full"><label for="ed-ftCopyright">কপিরাইট টেক্সট</label><input id="ed-ftCopyright" class="input" type="text" maxlength="180" /></div>
+                  <div class="field"><label for="ed-ftFb">Facebook পেজ URL</label><input id="ed-ftFb" class="input" type="url" maxlength="300" placeholder="https://facebook.com/..." /></div>
+                  <div class="field"><label for="ed-ftIg">Instagram URL</label><input id="ed-ftIg" class="input" type="url" maxlength="300" placeholder="https://instagram.com/..." /></div>
+                  <div class="field"><label for="ed-ftYt">YouTube URL</label><input id="ed-ftYt" class="input" type="url" maxlength="300" placeholder="https://youtube.com/..." /></div>
+                  <div class="field"><label for="ed-ftPrivacy">Privacy Policy URL</label><input id="ed-ftPrivacy" class="input" type="text" maxlength="300" /></div>
+                  <div class="field"><label for="ed-ftRefund">Refund Policy URL</label><input id="ed-ftRefund" class="input" type="text" maxlength="300" /></div>
+                  <div class="field"><label for="ed-ftTerms">Terms URL</label><input id="ed-ftTerms" class="input" type="text" maxlength="300" /></div>
+                  <div class="field"><label for="ed-ftCreditName">ডেভেলপার/ক্রেডিট নাম</label><input id="ed-ftCreditName" class="input" type="text" maxlength="80" /></div>
+                  <div class="field"><label for="ed-ftCreditUrl">ক্রেডিট লিংক</label><input id="ed-ftCreditUrl" class="input" type="text" maxlength="300" /></div>
+                  <div class="field"><div class="toggle-row"><div><span>ফুটার ক্রেডিট দেখান</span><small>"Designed & Engineered by..."</small></div><input id="ed-ftShowCredit" class="switch" type="checkbox" /></div></div>
+                  <div class="field"><div class="toggle-row"><div><span>ভাসমান হোয়াটসঅ্যাপ বাটন</span><small>নিচে ডানপাশে দ্রুত চ্যাট বাটন</small></div><input id="ed-ftShowWaFloat" class="switch" type="checkbox" /></div></div>
+
+                  <div class="section-group-title">নিচের স্টিকি অর্ডার বার</div>
+                  <div class="field"><label for="ed-stLabel">বাম পাশের টেক্সট</label><input id="ed-stLabel" class="input" type="text" maxlength="100" /></div>
+                  <div class="field"><label for="ed-stPrice">দামের টেক্সট</label><input id="ed-stPrice" class="input" type="text" maxlength="60" /></div>
+                  <div class="field"><label for="ed-stCta">বাটন টেক্সট</label><input id="ed-stCta" class="input" type="text" maxlength="60" /></div>
+                </div>
+              </div>
+
+              <!-- SUBTAB: SEO & CUSTOM CSS -->
+              <div class="ed-panel hidden" data-ed-panel="seo-css">
+                <div class="form-grid">
+                  <div class="section-group-title" style="margin-top:0;padding-top:0;border-top:0;">SEO ও ব্রাউজার ট্যাব</div>
+                  <div class="field full"><label for="ed-seoTitle">ওয়েবসাইট Title</label><input id="ed-seoTitle" class="input" type="text" maxlength="140" /></div>
+                  <div class="field full"><label for="ed-seoDesc">Meta Description</label><textarea id="ed-seoDesc" class="textarea" maxlength="300"></textarea></div>
+                  <div class="field full"><label for="ed-seoFavicon">Favicon URL</label><input id="ed-seoFavicon" class="input" type="text" maxlength="300" placeholder="/favicon.ico" /></div>
+
+                  <div class="section-group-title">Custom CSS (উন্নত কাস্টমাইজেশন)</div>
+                  <div class="field full">
+                    <label for="ed-customCss">অতিরিক্ত CSS কোড (<span id="ed-css-count">0</span>/4000)</label>
+                    <textarea id="ed-customCss" class="textarea code-area" maxlength="4000" placeholder="/* উদাহরণ:&#10;.gf-hero .btn { box-shadow: 0 10px 24px rgba(0,0,0,0.2); }&#10;*/"></textarea>
+                    <small>সতর্কতা: এখানে শুধুমাত্র নিরাপদ CSS নিয়ম লিখুন। &lt;style&gt; বা @import ব্যবহার করার প্রয়োজন নেই।</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Preview Pane -->
+            <aside id="editor-preview-pane" class="preview-pane hidden" aria-label="Live Website Preview">
+              <div class="preview-head">
+                <span>লাইভ প্রিভিউ</span>
+                <div style="display:flex;gap:6px;">
+                  <button type="button" class="btn btn-secondary btn-sm" id="ed-prev-desktop">ডেস্কটপ</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ed-prev-mobile">মোবাইল</button>
+                  <button type="button" class="btn btn-secondary btn-sm" id="ed-prev-reload">↻</button>
+                </div>
+              </div>
+              <div class="preview-body">
+                <iframe id="ed-preview-frame" class="preview-frame" title="Website Live Preview" src="about:blank"></iframe>
+              </div>
+            </aside>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB: SETTINGS -->
       <section id="tab-settings" class="tab-panel hidden">
         <form id="settings-form" class="card">
@@ -568,12 +1026,32 @@
               <input id="set-sec-kuasha" class="switch" type="checkbox" />
             </div>
             <div class="toggle-row">
+              <div><span>রসের পথ (Journey)</span><small>রস সংগ্রহ ও জ্বাল দেওয়ার দৃশ্য</small></div>
+              <input id="set-sec-journey" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>প্রোডাক্ট ক্যাটালগ</span><small>সব গুড়ের কার্ড তালিকা</small></div>
+              <input id="set-sec-catalog" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
               <div><span>আমাদের গল্প (About)</span><small>প্রস্তুত প্রণালি ও পরিচিতি</small></div>
               <input id="set-sec-about" class="switch" type="checkbox" />
             </div>
             <div class="toggle-row">
               <div><span>কোয়ালিটি সেকশন</span><small>মান ও বিশুদ্ধতার নিশ্চয়তা</small></div>
               <input id="set-sec-quality" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>অর্ডার মেমো / চেকআউট</span><small>ক্যাশ অন ডেলিভারি ফর্ম</small></div>
+              <input id="set-sec-checkout" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>ফুটার সেকশন</span><small>যোগাযোগ ও নীতিমালা</small></div>
+              <input id="set-sec-footer" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>নিচের স্টিকি অর্ডার বার</span><small>ভাসমান অর্ডার বাটন বার</small></div>
+              <input id="set-sec-stickyBar" class="switch" type="checkbox" />
             </div>
 
             <div class="field full"><h3 style="margin-top:8px;color:var(--brown);font-size:16px;">মার্কেটিং পিক্সেল ইন্টিগ্রেশন</h3></div>

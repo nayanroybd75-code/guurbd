@@ -24,11 +24,16 @@ import {
 import {
   DEFAULT_PRODUCTS,
   DEFAULT_SETTINGS,
+  THEME_PRESETS,
+  FONT_CHOICES,
   AVAILABLE_IMAGES,
+  AVAILABLE_VIDEOS,
   ORDER_STATUSES,
   OperationType,
   BOOTSTRAP_ADMIN_EMAIL,
   handleFirestoreError,
+  mergeSettings,
+  sanitizeHexColor,
   normalizePhone,
   toBnDigits,
   formatBDT,
@@ -39,6 +44,7 @@ const TAB_TITLES = {
   dashboard: 'ড্যাশবোর্ড',
   orders: 'অর্ডারসমূহ',
   products: 'প্রোডাক্টসমূহ',
+  editor: 'ওয়েবসাইট এডিটর',
   settings: 'স্টোর সেটিংস',
   admins: 'এডমিন অ্যাক্সেস',
 };
@@ -69,37 +75,7 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 function cloneSettings(src) {
-  const s = src || {};
-  return {
-    maintenance: Boolean(s.maintenance),
-    deliveryCharge: Number.isFinite(Number(s.deliveryCharge)) ? Number(s.deliveryCharge) : 100,
-    content: {
-      bannerText: String(s.content?.bannerText ?? DEFAULT_SETTINGS.content.bannerText),
-      catalogTitle: String(s.content?.catalogTitle ?? DEFAULT_SETTINGS.content.catalogTitle),
-      mainLogo: String(s.content?.mainLogo ?? s.branding?.logoUrl ?? DEFAULT_SETTINGS.content.mainLogo),
-      supportPhone: String(s.content?.supportPhone ?? DEFAULT_SETTINGS.content.supportPhone),
-    },
-    branding: {
-      logoUrl: String(s.branding?.logoUrl ?? s.content?.mainLogo ?? DEFAULT_SETTINGS.branding.logoUrl),
-    },
-    sections: {
-      topBanner: Boolean(s.sections?.topBanner ?? DEFAULT_SETTINGS.sections.topBanner),
-      hero: Boolean(s.sections?.hero ?? DEFAULT_SETTINGS.sections.hero),
-      kuasha: Boolean(s.sections?.kuasha ?? DEFAULT_SETTINGS.sections.kuasha),
-      about: Boolean(s.sections?.about ?? DEFAULT_SETTINGS.sections.about),
-      quality: Boolean(s.sections?.quality ?? DEFAULT_SETTINGS.sections.quality),
-    },
-    integrations: {
-      meta: {
-        enabled: Boolean(s.integrations?.meta?.enabled),
-        pixelId: String(s.integrations?.meta?.pixelId ?? ''),
-      },
-      tiktok: {
-        enabled: Boolean(s.integrations?.tiktok?.enabled),
-        pixelId: String(s.integrations?.tiktok?.pixelId ?? ''),
-      },
-    },
-  };
+  return mergeSettings(src);
 }
 
 function safeImageUrl(raw) {
@@ -189,7 +165,7 @@ function broadcastSettingsUpdated(settingsObj) {
   } catch { /* ignore */ }
   try {
     const ch = new BroadcastChannel('serakhabar_settings_sync');
-    ch.postMessage({ type: 'settings_updated', settings: cleanPayload, ts: Date.now() });
+    ch.postMessage(cleanPayload);
     ch.close();
   } catch { /* ignore */ }
 }
@@ -339,6 +315,7 @@ async function loadSettings() {
     state.settings = cloneSettings(DEFAULT_SETTINGS);
   }
   populateSettingsForm();
+  populateEditorForm();
 }
 
 async function loadAdmins() {
@@ -1047,6 +1024,505 @@ async function seedDefaultProducts() {
   }
 }
 
+// ---------- Render & Actions: Website Editor ----------
+const COLOR_FIELDS = [
+  ['ed-primaryColor', 'theme', 'primaryColor'],
+  ['ed-accentColor', 'theme', 'accentColor'],
+  ['ed-bgColor', 'theme', 'bgColor'],
+  ['ed-surfaceColor', 'theme', 'surfaceColor'],
+  ['ed-inkColor', 'theme', 'inkColor'],
+  ['ed-mutedColor', 'theme', 'mutedColor'],
+  ['ed-ctaBg', 'theme', 'ctaBg'],
+  ['ed-ctaText', 'theme', 'ctaText'],
+  ['ed-footerBg', 'theme', 'footerBg'],
+  ['ed-bannerBg', 'banner', 'bgColor'],
+  ['ed-bannerTextColor', 'banner', 'textColor'],
+  ['ed-bannerSepColor', 'banner', 'sepColor'],
+];
+
+const EDITOR_SECTION_KEYS = [
+  'topBanner',
+  'hero',
+  'kuasha',
+  'journey',
+  'catalog',
+  'about',
+  'quality',
+  'checkout',
+  'footer',
+  'stickyBar',
+];
+
+let previewEnabled = false;
+let previewFrameLoaded = false;
+
+function initEditorStaticControls() {
+  // Font dropdowns
+  for (const selId of ['ed-fontFamily', 'ed-headingFont']) {
+    const sel = $(selId);
+    if (!sel) continue;
+    clear(sel);
+    for (const f of FONT_CHOICES) {
+      sel.appendChild(el('option', { value: f, textContent: f }));
+    }
+  }
+
+  // Video dropdown
+  const vSel = $('ed-heroVideoSelect');
+  if (vSel) {
+    clear(vSel);
+    vSel.appendChild(el('option', { value: '', textContent: '— প্রিসেট ভিডিও বেছে নিন —' }));
+    for (const v of AVAILABLE_VIDEOS) {
+      vSel.appendChild(el('option', { value: v.path, textContent: v.label }));
+    }
+  }
+
+  renderEditorPresets();
+  renderLogoPicks();
+}
+
+function renderEditorPresets(activePresetId = '') {
+  const wrap = $('ed-presets');
+  if (!wrap) return;
+  clear(wrap);
+  const currentId = activePresetId || state.settings.customization?.theme?.preset || 'classic';
+  for (const preset of THEME_PRESETS) {
+    const sw = preset.colors;
+    const card = el(
+      'button',
+      {
+        type: 'button',
+        className: `preset-card${currentId === preset.id ? ' active' : ''}`,
+        onClick: () => applyThemePreset(preset),
+      },
+      [
+        el('div', { className: 'preset-swatches' }, [
+          el('span', { className: 'preset-swatch', style: `background:${sw.primaryColor};` }),
+          el('span', { className: 'preset-swatch', style: `background:${sw.accentColor};` }),
+          el('span', { className: 'preset-swatch', style: `background:${sw.bgColor};` }),
+          el('span', { className: 'preset-swatch', style: `background:${sw.bannerSep};` }),
+        ]),
+        el('div', { className: 'preset-name', textContent: preset.name }),
+      ]
+    );
+    wrap.appendChild(card);
+  }
+}
+
+function renderLogoPicks() {
+  const wrap = $('ed-logo-picks');
+  if (!wrap) return;
+  clear(wrap);
+  const current = ($('ed-mainLogo')?.value || '').trim();
+  for (const img of AVAILABLE_IMAGES) {
+    wrap.appendChild(
+      el(
+        'button',
+        {
+          type: 'button',
+          className: `img-pick${current === img.path ? ' selected' : ''}`,
+          title: img.label,
+          onClick: () => {
+            $('ed-mainLogo').value = img.path;
+            renderLogoPicks();
+            pushLivePreview();
+          },
+        },
+        [el('img', { src: safeImageUrl(img.path), alt: img.label })]
+      )
+    );
+  }
+}
+
+function setColorField(id, hex) {
+  const safe = sanitizeHexColor(hex, '#702611');
+  const txt = $(id);
+  const pick = $(`${id}-pick`);
+  if (txt) txt.value = safe;
+  if (pick && /^#[0-9a-fA-F]{6}$/.test(safe)) {
+    pick.value = safe;
+  }
+}
+
+function applyThemePreset(preset) {
+  const c = preset.colors;
+  setColorField('ed-primaryColor', c.primaryColor);
+  setColorField('ed-accentColor', c.accentColor);
+  setColorField('ed-bgColor', c.bgColor);
+  setColorField('ed-surfaceColor', c.surfaceColor);
+  setColorField('ed-inkColor', c.inkColor);
+  setColorField('ed-mutedColor', c.mutedColor);
+  setColorField('ed-footerBg', c.footerBg);
+  setColorField('ed-ctaBg', c.ctaBg);
+  setColorField('ed-ctaText', c.ctaText);
+  setColorField('ed-bannerBg', c.bannerBg);
+  setColorField('ed-bannerTextColor', c.bannerText);
+  setColorField('ed-bannerSepColor', c.bannerSep);
+  state.settings.customization.theme.preset = preset.id;
+  renderEditorPresets(preset.id);
+  pushLivePreview();
+  showToast(`"${preset.name}" থিম প্রয়োগ করা হয়েছে। স্থায়ী করতে সংরক্ষণ করুন।`, 'info');
+}
+
+function updateRangeLabels() {
+  const rVal = Number($('ed-buttonRadius')?.value ?? 40);
+  if ($('ed-buttonRadius-val')) $('ed-buttonRadius-val').textContent = rVal >= 40 ? 'Pill' : `${rVal}px`;
+  if ($('ed-bannerSpeed-val')) $('ed-bannerSpeed-val').textContent = `${$('ed-bannerSpeed')?.value || 24}s`;
+  if ($('ed-bannerFontSize-val')) $('ed-bannerFontSize-val').textContent = `${$('ed-bannerFontSize')?.value || 13}px`;
+  if ($('ed-logoWidth-val')) $('ed-logoWidth-val').textContent = `${$('ed-logoWidth')?.value || 140}px`;
+  if ($('ed-css-count')) $('ed-css-count').textContent = String(($('ed-customCss')?.value || '').length);
+}
+
+function populateEditorForm() {
+  const s = state.settings;
+  const cu = s.customization;
+
+  // Theme & Colors
+  renderEditorPresets(cu.theme.preset);
+  for (const [id, group, key] of COLOR_FIELDS) {
+    setColorField(id, cu[group][key]);
+  }
+  if ($('ed-buttonRadius')) {
+    $('ed-buttonRadius').value = cu.theme.buttonRadius >= 40 ? 40 : Math.max(0, cu.theme.buttonRadius);
+  }
+  if ($('ed-fontFamily')) $('ed-fontFamily').value = cu.theme.fontFamily;
+  if ($('ed-headingFont')) $('ed-headingFont').value = cu.theme.headingFont;
+
+  // Banner
+  $('ed-bannerText').value = s.content.bannerText || '';
+  $('ed-bannerSep').value = cu.banner.separator || '✦';
+  $('ed-bannerSpeed').value = cu.banner.speedSec || 24;
+  $('ed-bannerFontSize').value = cu.banner.fontSize || 13;
+  $('ed-bannerSticky').checked = Boolean(cu.banner.sticky);
+
+  // Hero
+  $('ed-mainLogo').value = s.content.mainLogo || '';
+  renderLogoPicks();
+  $('ed-logoWidth').value = cu.hero.logoWidth || 140;
+  $('ed-heroNote').value = cu.hero.note || '';
+  $('ed-heroSubtitle').value = cu.hero.subtitle || '';
+  $('ed-heroCtaText').value = cu.hero.ctaText || '';
+  $('ed-heroCtaUrl').value = cu.hero.ctaUrl || '#order';
+  $('ed-heroShowBadge').checked = Boolean(cu.hero.showBadge);
+  $('ed-heroBadgeText').value = cu.hero.badgeText || '';
+  $('ed-heroVideoUrl').value = cu.hero.videoUrl || '';
+  $('ed-heroVideoSelect').value = AVAILABLE_VIDEOS.some((v) => v.path === cu.hero.videoUrl) ? cu.hero.videoUrl : '';
+  $('ed-heroHideVideo').checked = Boolean(cu.hero.hideVideo);
+
+  // Sections
+  for (const key of EDITOR_SECTION_KEYS) {
+    const chk = $(`ed-sec-${key}`);
+    if (chk) chk.checked = Boolean(s.sections[key]);
+  }
+
+  // Catalog & Story
+  $('ed-journeyTitle').value = cu.catalog.journeyTitle || '';
+  $('ed-journeySub').value = cu.catalog.journeySub || '';
+  $('ed-catalogTitle').value = s.content.catalogTitle || '';
+  $('ed-catalogSub').value = cu.catalog.subtitle || '';
+  $('ed-aboutHeading').value = cu.about.heading || '';
+  $('ed-aboutLocation').value = cu.about.location || '';
+  $('ed-aboutBody').value = cu.about.body || '';
+  $('ed-recipeBrand').value = cu.about.recipeBrand || '';
+  $('ed-recipeAddress').value = cu.about.recipeAddress || '';
+  $('ed-recipeTitle').value = cu.about.recipeTitle || '';
+  $('ed-recipeFooter').value = cu.about.recipeFooter || '';
+  $('ed-recipeTotal').value = cu.about.recipeTotal || '';
+
+  // Checkout
+  $('ed-coHeading').value = cu.checkout.heading || '';
+  $('ed-coSubtitle').value = cu.checkout.subtitle || '';
+  $('ed-coSerialLabel').value = cu.checkout.serialLabel || '';
+  $('ed-coSerialNo').value = cu.checkout.serialNo || '';
+  $('ed-coPickTitle').value = cu.checkout.pickTitle || '';
+  $('ed-coPickNote').value = cu.checkout.pickNote || '';
+  $('ed-coSubmitText').value = cu.checkout.submitText || '';
+  $('ed-coPolicyTitle').value = cu.checkout.policyTitle || '';
+  $('ed-coSignoffTop').value = cu.checkout.signoffTop || '';
+  $('ed-coSignoffBrand').value = cu.checkout.signoffBrand || '';
+  $('ed-coWaMsg').value = cu.checkout.whatsappOrderText || '';
+
+  // Footer
+  $('ed-ftTagline').value = cu.footer.tagline || '';
+  $('ed-ftCallLabel').value = cu.footer.callLabel || '';
+  $('ed-ftCallDisplay').value = cu.footer.callDisplay || '';
+  $('ed-ftWaLabel').value = cu.footer.whatsappLabel || '';
+  $('ed-ftWaSub').value = cu.footer.whatsappSub || '';
+  $('ed-ftTrustText').value = cu.footer.trustText || '';
+  $('ed-ftTrustSub').value = cu.footer.trustSub || '';
+  $('ed-ftCopyright').value = cu.footer.copyrightText || '';
+  $('ed-ftFb').value = cu.footer.facebookUrl || '';
+  $('ed-ftIg').value = cu.footer.instagramUrl || '';
+  $('ed-ftYt').value = cu.footer.youtubeUrl || '';
+  $('ed-ftPrivacy').value = cu.footer.privacyUrl || '';
+  $('ed-ftRefund').value = cu.footer.refundUrl || '';
+  $('ed-ftTerms').value = cu.footer.termsUrl || '';
+  $('ed-ftCreditName').value = cu.footer.creditName || '';
+  $('ed-ftCreditUrl').value = cu.footer.creditUrl || '';
+  $('ed-ftShowCredit').checked = Boolean(cu.footer.showCredit);
+  $('ed-ftShowWaFloat').checked = Boolean(cu.footer.showFloatingWa);
+
+  // Sticky bar
+  $('ed-stLabel').value = cu.stickyBar.label || '';
+  $('ed-stPrice').value = cu.stickyBar.priceText || '';
+  $('ed-stCta').value = cu.stickyBar.ctaText || '';
+
+  // SEO & CSS
+  $('ed-seoTitle').value = cu.seo.title || '';
+  $('ed-seoDesc').value = cu.seo.description || '';
+  $('ed-seoFavicon').value = cu.seo.faviconUrl || '';
+  $('ed-customCss').value = cu.customCss || '';
+
+  updateRangeLabels();
+}
+
+function readEditorForm() {
+  const base = cloneSettings(state.settings);
+  const def = DEFAULT_SETTINGS.customization;
+  const mainLogo = $('ed-mainLogo').value.trim().slice(0, 300);
+  const btnRadSlider = Number($('ed-buttonRadius').value);
+  const sections = { ...base.sections };
+  for (const key of EDITOR_SECTION_KEYS) {
+    const chk = $(`ed-sec-${key}`);
+    if (chk) sections[key] = chk.checked;
+  }
+
+  return mergeSettings({
+    ...base,
+    content: {
+      ...base.content,
+      bannerText: $('ed-bannerText').value.trim().slice(0, 200),
+      catalogTitle: $('ed-catalogTitle').value.trim().slice(0, 120),
+      mainLogo,
+    },
+    branding: {
+      logoUrl: mainLogo,
+    },
+    sections,
+    customization: {
+      theme: {
+        preset: base.customization.theme.preset || 'custom',
+        primaryColor: sanitizeHexColor($('ed-primaryColor').value, def.theme.primaryColor),
+        accentColor: sanitizeHexColor($('ed-accentColor').value, def.theme.accentColor),
+        bgColor: sanitizeHexColor($('ed-bgColor').value, def.theme.bgColor),
+        surfaceColor: sanitizeHexColor($('ed-surfaceColor').value, def.theme.surfaceColor),
+        inkColor: sanitizeHexColor($('ed-inkColor').value, def.theme.inkColor),
+        mutedColor: sanitizeHexColor($('ed-mutedColor').value, def.theme.mutedColor),
+        footerBg: sanitizeHexColor($('ed-footerBg').value, def.theme.footerBg),
+        ctaBg: sanitizeHexColor($('ed-ctaBg').value, def.theme.ctaBg),
+        ctaText: sanitizeHexColor($('ed-ctaText').value, def.theme.ctaText),
+        fontFamily: $('ed-fontFamily').value || def.theme.fontFamily,
+        headingFont: $('ed-headingFont').value || def.theme.headingFont,
+        buttonRadius: btnRadSlider >= 40 ? 999 : Math.max(0, Math.round(btnRadSlider)),
+      },
+      banner: {
+        bgColor: sanitizeHexColor($('ed-bannerBg').value, def.banner.bgColor),
+        textColor: sanitizeHexColor($('ed-bannerTextColor').value, def.banner.textColor),
+        sepColor: sanitizeHexColor($('ed-bannerSepColor').value, def.banner.sepColor),
+        separator: $('ed-bannerSep').value.slice(0, 10) || '✦',
+        speedSec: Math.max(6, Math.min(80, Math.round(Number($('ed-bannerSpeed').value) || 24))),
+        fontSize: Math.max(10, Math.min(22, Math.round(Number($('ed-bannerFontSize').value) || 13))),
+        sticky: $('ed-bannerSticky').checked,
+      },
+      hero: {
+        logoWidth: Math.max(60, Math.min(320, Math.round(Number($('ed-logoWidth').value) || 140))),
+        subtitle: $('ed-heroSubtitle').value.trim().slice(0, 200),
+        ctaText: $('ed-heroCtaText').value.trim().slice(0, 80),
+        ctaUrl: $('ed-heroCtaUrl').value.trim().slice(0, 200) || '#order',
+        note: $('ed-heroNote').value.trim().slice(0, 160),
+        videoUrl: $('ed-heroVideoUrl').value.trim().slice(0, 300),
+        hideVideo: $('ed-heroHideVideo').checked,
+        showBadge: $('ed-heroShowBadge').checked,
+        badgeText: $('ed-heroBadgeText').value.trim().slice(0, 100),
+      },
+      catalog: {
+        subtitle: $('ed-catalogSub').value.trim().slice(0, 220),
+        journeyTitle: $('ed-journeyTitle').value.trim().slice(0, 80),
+        journeySub: $('ed-journeySub').value.trim().slice(0, 80),
+      },
+      about: {
+        heading: $('ed-aboutHeading').value.trim().slice(0, 120),
+        body: $('ed-aboutBody').value.trim().slice(0, 600),
+        location: $('ed-aboutLocation').value.trim().slice(0, 120),
+        recipeBrand: $('ed-recipeBrand').value.trim().slice(0, 100),
+        recipeAddress: $('ed-recipeAddress').value.trim().slice(0, 160),
+        recipeTitle: $('ed-recipeTitle').value.trim().slice(0, 120),
+        recipeFooter: $('ed-recipeFooter').value.trim().slice(0, 80),
+        recipeTotal: $('ed-recipeTotal').value.trim().slice(0, 100),
+      },
+      checkout: {
+        heading: $('ed-coHeading').value.trim().slice(0, 100),
+        subtitle: $('ed-coSubtitle').value.trim().slice(0, 120),
+        serialLabel: $('ed-coSerialLabel').value.trim().slice(0, 40),
+        serialNo: $('ed-coSerialNo').value.trim().slice(0, 20),
+        pickTitle: $('ed-coPickTitle').value.trim().slice(0, 120),
+        pickNote: $('ed-coPickNote').value.trim().slice(0, 120),
+        submitText: $('ed-coSubmitText').value.trim().slice(0, 80),
+        policyTitle: $('ed-coPolicyTitle').value.trim().slice(0, 100),
+        signoffTop: $('ed-coSignoffTop').value.trim().slice(0, 80),
+        signoffBrand: $('ed-coSignoffBrand').value.trim().slice(0, 80),
+        whatsappOrderText: $('ed-coWaMsg').value.trim().slice(0, 240),
+      },
+      footer: {
+        tagline: $('ed-ftTagline').value.trim().slice(0, 220),
+        callLabel: $('ed-ftCallLabel').value.trim().slice(0, 80),
+        callDisplay: $('ed-ftCallDisplay').value.trim().slice(0, 40),
+        whatsappLabel: $('ed-ftWaLabel').value.trim().slice(0, 80),
+        whatsappSub: $('ed-ftWaSub').value.trim().slice(0, 80),
+        trustText: $('ed-ftTrustText').value.trim().slice(0, 100),
+        trustSub: $('ed-ftTrustSub').value.trim().slice(0, 100),
+        copyrightText: $('ed-ftCopyright').value.trim().slice(0, 180),
+        creditName: $('ed-ftCreditName').value.trim().slice(0, 80),
+        creditUrl: $('ed-ftCreditUrl').value.trim().slice(0, 300),
+        privacyUrl: $('ed-ftPrivacy').value.trim().slice(0, 300),
+        refundUrl: $('ed-ftRefund').value.trim().slice(0, 300),
+        termsUrl: $('ed-ftTerms').value.trim().slice(0, 300),
+        facebookUrl: $('ed-ftFb').value.trim().slice(0, 300),
+        instagramUrl: $('ed-ftIg').value.trim().slice(0, 300),
+        youtubeUrl: $('ed-ftYt').value.trim().slice(0, 300),
+        showCredit: $('ed-ftShowCredit').checked,
+        showFloatingWa: $('ed-ftShowWaFloat').checked,
+      },
+      stickyBar: {
+        label: $('ed-stLabel').value.trim().slice(0, 100),
+        priceText: $('ed-stPrice').value.trim().slice(0, 60),
+        ctaText: $('ed-stCta').value.trim().slice(0, 60),
+      },
+      seo: {
+        title: $('ed-seoTitle').value.trim().slice(0, 140),
+        description: $('ed-seoDesc').value.trim().slice(0, 300),
+        faviconUrl: $('ed-seoFavicon').value.trim().slice(0, 300),
+      },
+      customCss: $('ed-customCss').value.slice(0, 4000),
+    },
+  });
+}
+
+let previewTimer = null;
+function pushLivePreview() {
+  updateRangeLabels();
+  if (!previewEnabled) return;
+  const frame = $('ed-preview-frame');
+  if (!frame || !frame.contentWindow) return;
+  if (previewTimer) clearTimeout(previewTimer);
+  previewTimer = setTimeout(() => {
+    try {
+      const draft = readEditorForm();
+      frame.contentWindow.postMessage(
+        { type: 'sk:preview-settings', settings: draft },
+        window.location.origin
+      );
+    } catch { /* ignore */ }
+  }, 60);
+}
+
+function togglePreviewPane() {
+  previewEnabled = !previewEnabled;
+  $('editor-layout').classList.toggle('with-preview', previewEnabled);
+  $('editor-preview-pane').classList.toggle('hidden', !previewEnabled);
+  $('ed-toggle-preview').textContent = previewEnabled ? 'প্রিভিউ বন্ধ করুন' : 'লাইভ প্রিভিউ চালু';
+  const frame = $('ed-preview-frame');
+  if (previewEnabled && !previewFrameLoaded) {
+    previewFrameLoaded = true;
+    frame.src = '/';
+  } else if (previewEnabled) {
+    pushLivePreview();
+  }
+}
+
+async function persistSettings(localObj, triggerBtn, successMsg) {
+  if (!state.user) return;
+  const btn = triggerBtn;
+  if (btn) btn.disabled = true;
+  try {
+    await safeFirestoreCall(
+      () => setDoc(doc(db, 'settings', 'store'), {
+        ...localObj,
+        updatedAt: serverTimestamp(),
+        updatedBy: state.user.uid,
+      }),
+      OperationType.WRITE,
+      'settings/store'
+    );
+    state.settings = localObj;
+    populateSettingsForm();
+    populateEditorForm();
+    broadcastSettingsUpdated(localObj);
+    pushLivePreview();
+    showToast(successMsg, 'ok');
+  } catch (err) {
+    console.error('Settings save error:', err);
+    showToast('সংরক্ষণ করতে সমস্যা হয়েছে। অনুগ্রহ করে সব ইনপুট ও ইন্টারনেট সংযোগ পরীক্ষা করুন।', 'err');
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+async function handleEditorSave() {
+  const localObj = readEditorForm();
+  await persistSettings(
+    localObj,
+    $('ed-save-btn'),
+    'ওয়েবসাইট ডিজাইন ও কাস্টমাইজেশন সফলভাবে সংরক্ষিত হয়েছে!'
+  );
+}
+
+function exportEditorJson() {
+  const draft = readEditorForm();
+  const blob = new Blob([JSON.stringify(draft, null, 2)], { type: 'application/json;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sera-gur-customization-${new Date().toISOString().slice(0, 10)}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+  showToast('কাস্টমাইজেশন JSON ডাউনলোড হয়েছে।', 'ok');
+}
+
+function handleImportJson(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result || '{}'));
+      state.settings = mergeSettings(parsed);
+      populateEditorForm();
+      populateSettingsForm();
+      pushLivePreview();
+      showToast('JSON লোড হয়েছে। স্থায়ী করতে "পরিবর্তন সংরক্ষণ করুন" বাটনে ক্লিক করুন।', 'ok');
+    } catch {
+      showToast('সঠিক JSON ফাইল নির্বাচন করুন।', 'err');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function confirmResetEditor() {
+  askConfirm(
+    'ডিফল্ট ডিজাইনে ফিরে যাবেন?',
+    'সব রঙ, ফন্ট, ব্যানার স্টাইল, কাস্টম টেক্সট ও Custom CSS ডিফল্টে রিসেট হবে। এরপর "পরিবর্তন সংরক্ষণ করুন" চাপলে তা স্থায়ী হবে।',
+    () => {
+      state.settings = mergeSettings({
+        ...DEFAULT_SETTINGS,
+        maintenance: state.settings.maintenance,
+        deliveryCharge: state.settings.deliveryCharge,
+        content: {
+          ...DEFAULT_SETTINGS.content,
+          supportPhone: state.settings.content.supportPhone,
+        },
+        integrations: state.settings.integrations,
+      });
+      populateEditorForm();
+      populateSettingsForm();
+      pushLivePreview();
+      closeModal('confirm-modal');
+      showToast('ডিফল্ট ডিজাইন লোড হয়েছে। স্থায়ী করতে সংরক্ষণ করুন।', 'info');
+    }
+  );
+}
+
 // ---------- Render: Settings ----------
 function populateSettingsForm() {
   const s = state.settings;
@@ -1057,11 +1533,10 @@ function populateSettingsForm() {
   $('set-mainLogo').value = s.content.mainLogo || '';
 
   $('set-maintenance').checked = Boolean(s.maintenance);
-  $('set-sec-topBanner').checked = Boolean(s.sections.topBanner);
-  $('set-sec-hero').checked = Boolean(s.sections.hero);
-  $('set-sec-kuasha').checked = Boolean(s.sections.kuasha);
-  $('set-sec-about').checked = Boolean(s.sections.about);
-  $('set-sec-quality').checked = Boolean(s.sections.quality);
+  for (const key of EDITOR_SECTION_KEYS) {
+    const chk = $(`set-sec-${key}`);
+    if (chk) chk.checked = Boolean(s.sections[key]);
+  }
 
   $('set-meta-enabled').checked = Boolean(s.integrations.meta.enabled);
   $('set-meta-id').value = s.integrations.meta.pixelId || '';
@@ -1078,8 +1553,14 @@ async function handleSettingsSubmit(e) {
     return;
   }
   const mainLogo = $('set-mainLogo').value.trim();
+  const sections = { ...state.settings.sections };
+  for (const key of EDITOR_SECTION_KEYS) {
+    const chk = $(`set-sec-${key}`);
+    if (chk) sections[key] = chk.checked;
+  }
 
-  const localObj = {
+  const localObj = mergeSettings({
+    ...state.settings,
     maintenance: $('set-maintenance').checked,
     deliveryCharge: Math.round(deliveryCharge),
     content: {
@@ -1091,13 +1572,7 @@ async function handleSettingsSubmit(e) {
     branding: {
       logoUrl: mainLogo,
     },
-    sections: {
-      topBanner: $('set-sec-topBanner').checked,
-      hero: $('set-sec-hero').checked,
-      kuasha: $('set-sec-kuasha').checked,
-      about: $('set-sec-about').checked,
-      quality: $('set-sec-quality').checked,
-    },
+    sections,
     integrations: {
       meta: {
         enabled: $('set-meta-enabled').checked,
@@ -1108,28 +1583,9 @@ async function handleSettingsSubmit(e) {
         pixelId: $('set-tiktok-id').value.trim(),
       },
     },
-  };
+  });
 
-  const btn = $('save-settings-btn');
-  btn.disabled = true;
-  try {
-    await safeFirestoreCall(
-      () => setDoc(doc(db, 'settings', 'store'), {
-        ...localObj,
-        updatedAt: serverTimestamp(),
-        updatedBy: state.user.uid,
-      }),
-      OperationType.WRITE,
-      'settings/store'
-    );
-    state.settings = localObj;
-    broadcastSettingsUpdated(localObj);
-    showToast('স্টোর সেটিংস সফলভাবে সংরক্ষিত হয়েছে।', 'ok');
-  } catch {
-    showToast('সেটিংস সংরক্ষণ করতে সমস্যা হয়েছে।', 'err');
-  } finally {
-    btn.disabled = false;
-  }
+  await persistSettings(localObj, $('save-settings-btn'), 'স্টোর সেটিংস সফলভাবে সংরক্ষিত হয়েছে।');
 }
 
 // ---------- Render: Admins ----------
@@ -1283,6 +1739,70 @@ function bindEvents() {
   $('settings-form').addEventListener('submit', handleSettingsSubmit);
   $('admin-add-form').addEventListener('submit', handleAddAdmin);
 
+  // Website Editor bindings
+  initEditorStaticControls();
+  document.querySelectorAll('.editor-subtab[data-ed-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.edTab;
+      document.querySelectorAll('.editor-subtab').forEach((b) => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.ed-panel').forEach((p) => {
+        p.classList.toggle('hidden', p.dataset.edPanel !== target);
+      });
+    });
+  });
+
+  for (const [id] of COLOR_FIELDS) {
+    const txt = $(id);
+    const pick = $(`${id}-pick`);
+    if (pick && txt) {
+      pick.addEventListener('input', () => {
+        txt.value = pick.value;
+        state.settings.customization.theme.preset = 'custom';
+        renderEditorPresets('custom');
+        pushLivePreview();
+      });
+      txt.addEventListener('input', () => {
+        if (/^#[0-9a-fA-F]{6}$/.test(txt.value.trim())) {
+          pick.value = txt.value.trim();
+        }
+        state.settings.customization.theme.preset = 'custom';
+        pushLivePreview();
+      });
+    }
+  }
+
+  const editorWrap = $('editor-form-wrap');
+  if (editorWrap) {
+    editorWrap.addEventListener('input', pushLivePreview);
+    editorWrap.addEventListener('change', pushLivePreview);
+  }
+  $('ed-mainLogo')?.addEventListener('input', renderLogoPicks);
+  $('ed-heroVideoSelect')?.addEventListener('change', (e) => {
+    if (e.target.value) {
+      $('ed-heroVideoUrl').value = e.target.value;
+      pushLivePreview();
+    }
+  });
+  $('ed-save-btn')?.addEventListener('click', handleEditorSave);
+  $('ed-toggle-preview')?.addEventListener('click', togglePreviewPane);
+  $('ed-export-btn')?.addEventListener('click', exportEditorJson);
+  $('ed-reset-btn')?.addEventListener('click', confirmResetEditor);
+  $('ed-import-input')?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    handleImportJson(file);
+    e.target.value = '';
+  });
+  $('ed-prev-desktop')?.addEventListener('click', () => $('ed-preview-frame')?.classList.remove('mobile'));
+  $('ed-prev-mobile')?.addEventListener('click', () => $('ed-preview-frame')?.classList.add('mobile'));
+  $('ed-prev-reload')?.addEventListener('click', () => {
+    const frame = $('ed-preview-frame');
+    if (frame) frame.src = `/?preview=${Date.now()}`;
+  });
+  $('ed-preview-frame')?.addEventListener('load', () => {
+    setTimeout(pushLivePreview, 250);
+    setTimeout(pushLivePreview, 900);
+  });
+
   document.querySelectorAll('[data-close-modal]').forEach((btn) => {
     btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
   });
@@ -1302,6 +1822,7 @@ function bindEvents() {
 // ---------- Startup ----------
 async function main() {
   bindEvents();
+  populateEditorForm();
   try {
     await initFirebase();
   } catch (err) {
