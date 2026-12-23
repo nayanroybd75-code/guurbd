@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>এডমিন প্যানেল | সেরা গুড়</title>
+  <meta name="description" content="সেরা গুড় — অর্ডার, প্রোডাক্ট, সেটিংস ও এডমিন ম্যানেজমেন্ট প্যানেল।" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f0e4;
+      --surface: #fffdf9;
+      --surface-alt: #fbf5e9;
+      --ink: #2f180c;
+      --muted: #6f5342;
+      --line: #e6d7c1;
+      --accent: #a63d24;
+      --accent-dark: #7d2c18;
+      --accent-soft: #f9ebe6;
+      --brown: #5b2d17;
+      --gold: #c97a26;
+      --green: #15803d;
+      --green-bg: #dcfce7;
+      --red: #b91c1c;
+      --red-bg: #fee2e2;
+      --shadow: 0 10px 28px rgba(47, 24, 12, 0.06);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Bengali', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font-family: inherit; font-size: 14px; color: inherit; }
+    .hidden { display: none !important; }
+
+    /* Auth Gate */
+    .auth-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(217, 138, 110, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(201, 122, 38, 0.16), transparent 40%),
+        var(--bg);
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 36px 28px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(47, 24, 12, 0.1);
+    }
+    .auth-logo { height: 68px; width: auto; object-fit: contain; margin-bottom: 14px; }
+    .auth-card h1 { font-family: 'Noto Serif Bengali', serif; font-size: 26px; color: var(--brown); margin-bottom: 8px; }
+    .auth-card p { color: var(--muted); font-size: 14px; line-height: 1.6; margin-bottom: 24px; }
+    .google-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 20px;
+      border-radius: 12px;
+      border: 1px solid #d5c1a6;
+      background: #fff;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.15s ease;
+    }
+    .google-btn:hover { background: var(--surface-alt); }
+    .google-btn:active { transform: translateY(1px); }
+    .auth-error {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--red-bg);
+      color: var(--red);
+      font-size: 13px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .back-link {
+      display: inline-block;
+      margin-top: 18px;
+      font-size: 13px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* App Shell */
+    .shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: #33190d;
+      color: #f9ecda;
+      display: flex;
+      flex-direction: column;
+      padding: 20px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .sb-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 10px 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 14px;
+    }
+    .sb-brand img { height: 38px; filter: brightness(0) invert(1); object-fit: contain; }
+    .sb-brand strong { font-family: 'Noto Serif Bengali', serif; font-size: 18px; color: #fff; }
+    .sb-brand span { display: block; font-size: 11px; color: #d6b694; }
+    .nav { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .nav-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: #e8cfb2;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .nav-btn.active { background: var(--accent); color: #fff; }
+    .nav-btn .pill {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-weight: 700;
+    }
+    .sb-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sb-user { font-size: 12px; color: #d8bda0; padding: 0 6px; word-break: break-all; }
+    .sb-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: transparent;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .sb-link:hover { background: rgba(255, 255, 255, 0.1); }
+
+    /* Main */
+    .main { flex: 1; min-width: 0; padding: 24px 28px 48px; }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .topbar h2 { font-family: 'Noto Serif Bengali', serif; font-size: 26px; color: var(--brown); }
+    .topbar-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-danger { background: var(--red-bg); color: var(--red); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+    }
+    .kpi-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--brown); }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    /* Cards & Tables */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .card-head h3 { font-size: 17px; color: var(--brown); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    th, td { padding: 11px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; font-size: 14px; }
+    th { font-size: 12px; text-transform: uppercase; color: var(--muted); background: var(--surface-alt); font-weight: 700; }
+    tr:last-child td { border-bottom: 0; }
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-dot { width: 7px; height: 7px; border-radius: 999px; }
+
+    /* Filters */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .search-input, .input, .select, .textarea {
+      padding: 9px 12px;
+      border: 1px solid #d9c5aa;
+      border-radius: 10px;
+      background: #fff;
+      outline: none;
+    }
+    .search-input:focus, .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(166, 61, 36, 0.12); }
+    .search-input { flex: 1; min-width: 200px; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .chip.active { background: var(--brown); color: #fff; border-color: var(--brown); }
+
+    /* Status Breakdown Bars */
+    .breakdown { display: flex; flex-direction: column; gap: 10px; }
+    .bd-row { display: grid; grid-template-columns: 110px 1fr 48px; gap: 12px; align-items: center; font-size: 13px; }
+    .bd-track { height: 10px; background: #efe5d5; border-radius: 999px; overflow: hidden; }
+    .bd-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    /* Product Cards Grid */
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+    .prod-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+    }
+    .prod-img { width: 100%; height: 168px; object-fit: cover; background: #efe5d5; }
+    .prod-body { padding: 14px 16px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .prod-title { font-size: 16px; font-weight: 800; color: var(--brown); }
+    .prod-sub { font-size: 12px; color: var(--muted); }
+    .prod-price { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    .prod-price del { font-size: 13px; color: var(--muted); font-weight: 500; margin-left: 6px; }
+    .prod-actions { display: flex; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--line); background: var(--surface-alt); }
+
+    /* Form Grid */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 13px; font-weight: 700; color: var(--brown); }
+    .field small { font-size: 12px; color: var(--muted); }
+    .textarea { min-height: 78px; resize: vertical; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+    }
+    .toggle-row span { font-weight: 700; font-size: 14px; }
+    .toggle-row small { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+    .switch { width: 42px; height: 24px; accent-color: var(--accent); cursor: pointer; }
+    .img-picks { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .img-pick {
+      width: 44px; height: 44px; border-radius: 8px; overflow: hidden;
+      border: 2px solid var(--line); cursor: pointer; padding: 0; background: #fff;
+    }
+    .img-pick img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .img-pick.selected { border-color: var(--accent); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 14, 7, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .modal {
+      width: 100%;
+      max-width: 620px;
+      max-height: 92vh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .modal-head h3 { font-family: 'Noto Serif Bengali', serif; font-size: 20px; color: var(--brown); }
+    .modal-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line); }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 1200;
+      background: #2f180c;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.25);
+      max-width: 340px;
+    }
+    .toast.err { background: #991b1b; }
+    .toast.ok { background: #166534; }
+
+    .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+    .loading-inline { text-align: center; padding: 48px 16px; color: var(--muted); font-weight: 600; }
+
+    /* Mobile Header */
+    .mobile-bar { display: none; }
+    @media (max-width: 860px) {
+      .shell { flex-direction: column; }
+      .sidebar { position: static; width: 100%; height: auto; padding: 14px; }
+      .nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav-btn { width: auto; white-space: nowrap; }
+      .sb-footer { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+      .main { padding: 18px 14px 40px; }
+      .form-grid { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .sidebar, .topbar, .toast, .modal-foot { display: none !important; }
+      .modal-backdrop { position: static; background: none; padding: 0; }
+      .modal { max-height: none; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Auth Loading / Sign-in Gate -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <img class="auth-logo" src="/uploads/seraguur-removebg-preview_1794826094835.png" alt="সেরা গুড়" />
+      <h1>এডমিন প্যানেল</h1>
+      <p id="auth-desc">অর্ডার, প্রোডাক্ট ও স্টোর সেটিংস পরিচালনা করতে আপনার অনুমোদিত Google অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</p>
+      <button id="google-login-btn" class="google-btn" type="button">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <path fill="#4285F4" d="M23.52 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.58-5.17 3.58-8.83z"/>
+          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.07 7.94-2.9l-3.88-3c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.71-4.95H1.28v3.1A12 12 0 0 0 12 24z"/>
+          <path fill="#FBBC05" d="M5.29 14.3A7.2 7.2 0 0 1 4.91 12c0-.8.14-1.57.38-2.3V6.6H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.4l4.01-3.1z"/>
+          <path fill="#EA4335" d="M12 4.77c1.76 0 3.34.6 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.6l4.01 3.1c.94-2.84 3.59-4.93 6.71-4.93z"/>
+        </svg>
+        Google দিয়ে সাইন ইন করুন
+      </button>
+      <button id="auth-signout-btn" class="btn btn-secondary hidden" type="button" style="width:100%;margin-top:10px;">অন্য অ্যাকাউন্ট দিয়ে চেষ্টা করুন (সাইন আউট)</button>
+      <div id="auth-error" class="auth-error hidden"></div>
+      <a class="back-link" href="/">← স্টোরফ্রন্টে ফিরে যান</a>
+    </div>
+  </div>
+
+  <!-- Admin Dashboard Shell -->
+  <div id="admin-shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <img src="/uploads/seraguur-removebg-preview_1794826094835.png" alt="সেরা গুড়" />
+        <div>
+          <strong>সেরা গুড়</strong>
+          <span>এডমিন প্যানেল</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Admin Navigation">
+        <button class="nav-btn active" data-tab="dashboard" type="button"><span>ড্যাশবোর্ড</span></button>
+        <button class="nav-btn" data-tab="orders" type="button"><span>অর্ডারসমূহ</span><span class="pill" id="pending-count-pill">০</span></button>
+        <button class="nav-btn" data-tab="products" type="button"><span>প্রোডাক্টসমূহ</span></button>
+        <button class="nav-btn" data-tab="settings" type="button"><span>স্টোর সেটিংস</span></button>
+        <button class="nav-btn" data-tab="admins" type="button"><span>এডমিন অ্যাক্সেস</span></button>
+      </nav>
+
+      <div class="sb-footer">
+        <div class="sb-user" id="admin-email-label">—</div>
+        <a class="sb-link" href="/" target="_blank" rel="noopener noreferrer">স্টোর দেখুন ↗</a>
+        <button id="logout-btn" class="sb-link" type="button">সাইন আউট</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="topbar">
+        <h2 id="page-title">ড্যাশবোর্ড</h2>
+        <div class="topbar-actions" id="topbar-actions">
+          <button id="refresh-btn" class="btn btn-secondary" type="button">রিফ্রেশ করুন</button>
+        </div>
+      </div>
+
+      <!-- TAB: DASHBOARD -->
+      <section id="tab-dashboard" class="tab-panel">
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">মোট অর্ডার</div><div class="kpi-val" id="kpi-total-orders">০</div><div class="kpi-sub">ডাটাবেজে সংরক্ষিত</div></div>
+          <div class="kpi"><div class="kpi-label">অপেক্ষমান অর্ডার</div><div class="kpi-val" id="kpi-pending-orders">০</div><div class="kpi-sub">কল কনফার্মেশন বাকি</div></div>
+          <div class="kpi"><div class="kpi-label">ডেলিভারড</div><div class="kpi-val" id="kpi-delivered-orders">০</div><div class="kpi-sub">সফলভাবে পৌঁছেছে</div></div>
+          <div class="kpi"><div class="kpi-label">মোট বিক্রি (বাতিল বাদে)</div><div class="kpi-val" id="kpi-revenue">৳০</div><div class="kpi-sub" id="kpi-profit">আনুমানিক লাভ: ৳০</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h3>অর্ডার স্ট্যাটাস বিশ্লেষণ</h3></div>
+          <div class="breakdown" id="status-breakdown"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <h3>সাম্প্রতিক অর্ডার</h3>
+            <button class="btn btn-secondary btn-sm" type="button" data-goto-tab="orders">সব অর্ডার দেখুন →</button>
+          </div>
+          <div class="table-wrap" id="recent-orders-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: ORDERS -->
+      <section id="tab-orders" class="tab-panel hidden">
+        <div class="card">
+          <div class="toolbar">
+            <input id="order-search" class="search-input" type="search" placeholder="নাম, মোবাইল নম্বর বা রেফারেন্স (SK-...) দিয়ে খুঁজুন" />
+            <button id="export-csv-btn" class="btn btn-secondary btn-sm" type="button">CSV এক্সপোর্ট</button>
+          </div>
+          <div class="chip-row" id="order-status-chips" style="margin-bottom:14px;"></div>
+          <div class="table-wrap" id="orders-table-wrap"></div>
+        </div>
+      </section>
+
+      <!-- TAB: PRODUCTS -->
+      <section id="tab-products" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head">
+            <h3>প্রোডাক্ট ক্যাটালগ (<span id="products-count">০</span>)</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button id="seed-products-btn" class="btn btn-secondary btn-sm" type="button">ডিফল্ট ৭টি প্রোডাক্ট লোড করুন</button>
+              <button id="new-product-btn" class="btn btn-primary btn-sm" type="button">+ নতুন প্রোডাক্ট</button>
+            </div>
+          </div>
+          <div id="products-grid" class="product-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB: SETTINGS -->
+      <section id="tab-settings" class="tab-panel hidden">
+        <form id="settings-form" class="card">
+          <div class="card-head">
+            <h3>স্টোর সেটিংস ও কন্টেন্ট</h3>
+            <button class="btn btn-primary" type="submit" id="save-settings-btn">সেটিংস সংরক্ষণ করুন</button>
+          </div>
+          <div class="form-grid">
+            <div class="field full">
+              <label for="set-bannerText">টপ অ্যানাউন্সমেন্ট ব্যানার টেক্সট</label>
+              <input id="set-bannerText" class="input" type="text" maxlength="200" placeholder="যেমন: শীতের খাঁটি খেজুরের গুড় · সারা দেশে ক্যাশ অন ডেলিভারি" />
+            </div>
+            <div class="field">
+              <label for="set-catalogTitle">ক্যাটালগ শিরোনাম</label>
+              <input id="set-catalogTitle" class="input" type="text" maxlength="120" placeholder="শীতের ছয় গুড়" />
+            </div>
+            <div class="field">
+              <label for="set-deliveryCharge">ডেলিভারি চার্জ (৳)</label>
+              <input id="set-deliveryCharge" class="input" type="number" min="0" max="5000" step="1" />
+              <small>অর্ডার সংরক্ষণের সময় এই চার্জ মোট হিসাবে যোগ হবে।</small>
+            </div>
+            <div class="field">
+              <label for="set-supportPhone">হটলাইন / হোয়াটসঅ্যাপ নম্বর</label>
+              <input id="set-supportPhone" class="input" type="text" maxlength="30" placeholder="01792250709" />
+            </div>
+            <div class="field">
+              <label for="set-mainLogo">লোগো URL</label>
+              <input id="set-mainLogo" class="input" type="text" maxlength="300" placeholder="uploads/seraguur-removebg-preview_1794826094835.png" />
+            </div>
+
+            <div class="field full"><h3 style="margin-top:8px;color:var(--brown);font-size:16px;">সেকশন ও মোড কন্ট্রোল</h3></div>
+            <div class="toggle-row">
+              <div><span>মেইনটেন্যান্স মোড</span><small>চালু করলে স্টোরে মেইনটেন্যান্স মেসেজ দেখাবে</small></div>
+              <input id="set-maintenance" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>টপ অ্যানাউন্সমেন্ট ব্যানার</span><small>পেজের একদম উপরে ব্যানার দেখান</small></div>
+              <input id="set-sec-topBanner" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>হিরো সেকশন</span><small>প্রধান ব্যানার ও ভিডিও</small></div>
+              <input id="set-sec-hero" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>কুয়াশা স্টোরি সেকশন</span><small>ভোরের কুয়াশা ও রস সংগ্রহ</small></div>
+              <input id="set-sec-kuasha" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>আমাদের গল্প (About)</span><small>প্রস্তুত প্রণালি ও পরিচিতি</small></div>
+              <input id="set-sec-about" class="switch" type="checkbox" />
+            </div>
+            <div class="toggle-row">
+              <div><span>কোয়ালিটি সেকশন</span><small>মান ও বিশুদ্ধতার নিশ্চয়তা</small></div>
+              <input id="set-sec-quality" class="switch" type="checkbox" />
+            </div>
+
+            <div class="field full"><h3 style="margin-top:8px;color:var(--brown);font-size:16px;">মার্কেটিং পিক্সেল ইন্টিগ্রেশন</h3></div>
+            <div class="field">
+              <label><input id="set-meta-enabled" type="checkbox" style="margin-right:6px;" /> Meta (Facebook) Pixel চালু করুন</label>
+              <input id="set-meta-id" class="input" type="text" maxlength="64" placeholder="Pixel ID" />
+            </div>
+            <div class="field">
+              <label><input id="set-tiktok-enabled" type="checkbox" style="margin-right:6px;" /> TikTok Pixel চালু করুন</label>
+              <input id="set-tiktok-id" class="input" type="text" maxlength="64" placeholder="Pixel ID" />
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB: ADMINS -->
+      <section id="tab-admins" class="tab-panel hidden">
+        <div class="card">
+          <div class="card-head"><h3>এডমিন তালিকা</h3></div>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">
+            প্রধান (Bootstrapped) এডমিন: <strong id="bootstrap-admin-label">nayanroybd75@gmail.com</strong>। অতিরিক্ত এডমিন যোগ করতে তাদের Firebase Auth UID এবং ভেরিফায়েড ইমেইল লিখুন।
+          </p>
+          <form id="admin-add-form" class="form-grid" style="margin-bottom:18px;">
+            <div class="field">
+              <label for="adm-uid">Firebase Auth UID</label>
+              <input id="adm-uid" class="input" type="text" required maxlength="128" placeholder="উদাহরণ: abc123XYZ..." />
+            </div>
+            <div class="field">
+              <label for="adm-email">ইমেইল</label>
+              <input id="adm-email" class="input" type="email" required maxlength="160" placeholder="example@gmail.com" />
+            </div>
+            <div class="field">
+              <label for="adm-name">নাম (ঐচ্ছিক)</label>
+              <input id="adm-name" class="input" type="text" maxlength="120" placeholder="ম্যানেজারের নাম" />
+            </div>
+            <div class="field" style="justify-content:flex-end;">
+              <button class="btn btn-primary" type="submit">+ এডমিন যোগ করুন</button>
+            </div>
+          </form>
+          <div class="table-wrap" id="admins-table-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Product Modal -->
+  <div id="product-modal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="prod-modal-title">
+      <div class="modal-head">
+        <h3 id="prod-modal-title">নতুন প্রোডাক্ট</h3>
+        <button class="btn btn-secondary btn-sm" type="button" data-close-modal="product-modal">বন্ধ করুন</button>
+      </div>
+      <form id="product-form">
+        <input type="hidden" id="prod-mode" value="create" />
+        <div class="form-grid">
+          <div class="field">
+            <label for="prod-id">প্রোডাক্ট ID (ইংরেজি অক্ষর, সংখ্যা, -)</label>
+            <input id="prod-id" class="input" type="text" required maxlength="64" pattern="^[a-zA-Z0-9_\-]+$" placeholder="e.g. foil-patali" />
+          </div>
+          <div class="field">
+            <label for="prod-slug">URL Slug</label>
+            <input id="prod-slug" class="input" type="text" required maxlength="120" pattern="^[a-zA-Z0-9_\-]+$" placeholder="e.g. foil-patali-jaggery" />
+          </div>
+          <div class="field">
+            <label for="prod-name">পণ্যের নাম (বাংলা)</label>
+            <input id="prod-name" class="input" type="text" required maxlength="120" placeholder="ফয়েল পাটালি" />
+          </div>
+          <div class="field">
+            <label for="prod-en">ইংরেজি নাম</label>
+            <input id="prod-en" class="input" type="text" maxlength="120" placeholder="Foil-Wrapped Patali" />
+          </div>
+          <div class="field">
+            <label for="prod-variant">ওজন / প্যাক সাইজ</label>
+            <input id="prod-variant" class="input" type="text" required maxlength="60" placeholder="১ কেজি" />
+          </div>
+          <div class="field">
+            <label for="prod-sort">সাজানোর ক্রম (Sort Order)</label>
+            <input id="prod-sort" class="input" type="number" min="0" max="10000" value="1" />
+          </div>
+          <div class="field">
+            <label for="prod-price">বিক্রয় মূল্য (৳)</label>
+            <input id="prod-price" class="input" type="number" min="1" max="100000" required />
+          </div>
+          <div class="field">
+            <label for="prod-cost">কেনা খরচ (৳)</label>
+            <input id="prod-cost" class="input" type="number" min="0" max="100000" />
+          </div>
+          <div class="field">
+            <label for="prod-compare">পূর্বের মূল্য / Compare Price (৳)</label>
+            <input id="prod-compare" class="input" type="number" min="0" max="200000" placeholder="ঐচ্ছিক" />
+          </div>
+          <div class="field" style="justify-content:center;">
+            <label class="toggle-row" style="margin-top:16px;">
+              <span>স্টকে আছে (Available)</span>
+              <input id="prod-available" class="switch" type="checkbox" checked />
+            </label>
+          </div>
+          <div class="field full">
+            <label for="prod-image">ছবির পাথ / URL</label>
+            <input id="prod-image" class="input" type="text" required maxlength="300" placeholder="assets/WEBP/foil-patali-v1.webp" />
+            <div class="img-picks" id="prod-image-picks"></div>
+          </div>
+          <div class="field full">
+            <label for="prod-desc">সংক্ষিপ্ত বিবরণ</label>
+            <textarea id="prod-desc" class="textarea" maxlength="500" placeholder="গুড়ের স্বাদ, গুণমান ও ব্যবহারের বিবরণ"></textarea>
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button class="btn btn-secondary" type="button" data-close-modal="product-modal">বাতিল</button>
+          <button class="btn btn-primary" type="submit" id="prod-save-btn">সংরক্ষণ করুন</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Order Detail Modal -->
+  <div id="order-modal" class="modal-backdrop hidden">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ord-modal-title">
+      <div class="modal-head">
+        <h3 id="ord-modal-title">অর্ডার বিবরণ</h3>
+        <button class="btn btn-secondary btn-sm" type="button" data-close-modal="order-modal">বন্ধ করুন</button>
+      </div>
+      <div id="order-modal-body"></div>
+      <div class="modal-foot">
+        <button class="btn btn-danger btn-sm" type="button" id="ord-delete-btn" style="margin-right:auto;">অর্ডার মুছুন</button>
+        <button class="btn btn-secondary" type="button" onclick="window.print()">প্রিন্ট করুন</button>
+        <button class="btn btn-primary" type="button" id="ord-save-btn">আপডেট করুন</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Delete Modal -->
+  <div id="confirm-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:420px;" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="confirm-title">নিশ্চিত করুন</h3>
+        <button class="btn btn-secondary btn-sm" type="button" data-close-modal="confirm-modal">বন্ধ</button>
+      </div>
+      <p id="confirm-text" style="color:var(--muted);line-height:1.6;font-size:14px;"></p>
+      <div class="modal-foot">
+        <button class="btn btn-secondary" type="button" data-close-modal="confirm-modal">বাতিল</button>
+        <button class="btn btn-danger" type="button" id="confirm-yes-btn">হ্যাঁ, মুছে ফেলুন</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/admin.js"></script>
+</body>
+</html>

@@ -1,5 +1,8 @@
 {
   "name": "সেরা গুড় | খাঁটি খেজুরের গুড়",
   "description": "ঐতিহ্যবাহী খাঁটি খেজুরের রস থেকে তৈরি প্রাকৃতিক গুড়। চিনি নেই, কোনো কেমিক্যাল নেই। সারা দেশে ক্যাশ অন ডেলিভারি।",
-  "requestFramePermissions": []
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

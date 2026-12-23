@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>অর্ডার কনফার্মেশন | সেরা গুড়</title>
+  <meta name="description" content="সেরা গুড় — আপনার অর্ডার সফলভাবে গ্রহণ করা হয়েছে।" />
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700;800&family=Noto+Serif+Bengali:wght@600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdf8ee;
+      --paper: #fffdf8;
+      --ink: #3a1d0f;
+      --muted: #6f5242;
+      --accent: #a63d24;
+      --accent-dark: #7d2c18;
+      --gold: #c97a26;
+      --line: #eadcc8;
+      --ok-bg: #e7f6ec;
+      --ok-ink: #166534;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Noto Sans Bengali', system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(217, 138, 110, 0.14), transparent 38%),
+        radial-gradient(circle at 88% 85%, rgba(201, 122, 38, 0.12), transparent 40%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 680px;
+    }
+    .brand {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+    .brand img {
+      height: 62px;
+      width: auto;
+      object-fit: contain;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      padding: 32px 26px;
+      box-shadow: 0 18px 46px rgba(58, 29, 15, 0.08);
+    }
+    .badge {
+      width: 68px;
+      height: 68px;
+      border-radius: 999px;
+      background: var(--ok-bg);
+      color: var(--ok-ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      border: 2px solid #bbf7d0;
+    }
+    h1 {
+      font-family: 'Noto Serif Bengali', serif;
+      text-align: center;
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 800;
+      color: #5b2d17;
+      margin-bottom: 8px;
+    }
+    .subtitle {
+      text-align: center;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+    .ref-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: #fbf2e1;
+      border: 1px dashed #d5b48c;
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 22px;
+    }
+    .ref-label { font-size: 13px; color: var(--muted); }
+    .ref-val { font-size: 20px; font-weight: 800; color: var(--accent); letter-spacing: 0.04em; }
+    .eta { font-size: 13px; font-weight: 600; color: #5b2d17; background: #fff; border: 1px solid var(--line); padding: 6px 12px; border-radius: 999px; }
+    .section {
+      border-top: 1px solid var(--line);
+      padding-top: 18px;
+      margin-top: 18px;
+    }
+    .section h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: #5b2d17;
+      margin-bottom: 12px;
+    }
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    @media (max-width: 520px) { .info-grid { grid-template-columns: 1fr; } .card { padding: 24px 18px; } }
+    .info-item {
+      background: #faf5eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+    .info-item.full { grid-column: 1 / -1; }
+    .info-item span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 3px; }
+    .info-item strong { font-size: 15px; color: var(--ink); word-break: break-word; }
+    .items-list { display: flex; flex-direction: column; gap: 10px; }
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      padding: 10px 12px;
+      background: #faf5eb;
+      border-radius: 10px;
+    }
+    .item-row small { color: var(--muted); font-size: 12px; margin-left: 6px; }
+    .totals {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 15px;
+    }
+    .total-row { display: flex; justify-content: space-between; color: var(--muted); }
+    .total-row.grand {
+      color: #5b2d17;
+      font-weight: 800;
+      font-size: 19px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--line);
+    }
+    .cod-note {
+      margin-top: 16px;
+      background: #fff6e6;
+      border: 1px solid #efd5ac;
+      color: #6b4118;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 14px;
+      line-height: 1.55;
+      text-align: center;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 24px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      border: 1px solid transparent;
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-dark); }
+    .btn-whatsapp { background: #16a34a; color: #fff; }
+    .btn-whatsapp:hover { background: #15803d; }
+    .btn-outline { background: #fff; color: var(--ink); border-color: #d8c2a6; }
+    .btn-outline:hover { background: #fbf2e1; }
+    .empty-state { text-align: center; padding: 20px 10px; }
+    .footer-note {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-note a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .actions, .footer-note { display: none !important; }
+      .card { box-shadow: none; border: none; padding: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">
+      <a href="/"><img src="/uploads/seraguur-removebg-preview_1794826094835.png" alt="সেরা গুড়" /></a>
+    </div>
+
+    <div class="card" id="receipt-card">
+      <div class="empty-state" id="empty-state" style="display:none;">
+        <h1>কোনো সাম্প্রতিক অর্ডার পাওয়া যায়নি</h1>
+        <p class="subtitle">আপনি নতুন অর্ডার করতে চাইলে নিচের বাটনে ক্লিক করে স্টোরে ফিরে যান।</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="/#order">অর্ডার করতে ফিরে যান</a>
+        </div>
+      </div>
+
+      <div id="order-view">
+        <div class="badge" aria-hidden="true">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5" />
+          </svg>
+        </div>
+        <h1>অর্ডারটি সফলভাবে গ্রহণ করা হয়েছে!</h1>
+        <p class="subtitle">ধন্যবাদ! আমাদের প্রতিনিধি খুব শীঘ্রই আপনাকে কল করে অর্ডারটি কনফার্ম করবেন।</p>
+
+        <div class="ref-box">
+          <div>
+            <div class="ref-label">অর্ডার রেফারেন্স নম্বর</div>
+            <div class="ref-val" id="order-ref">—</div>
+          </div>
+          <div class="eta" id="order-eta">সম্ভাব্য ডেলিভারি: ১–৩ কর্মদিবস</div>
+        </div>
+
+        <div class="section">
+          <h2>গ্রাহকের তথ্য</h2>
+          <div class="info-grid">
+            <div class="info-item"><span>নাম</span><strong id="cust-name">—</strong></div>
+            <div class="info-item"><span>মোবাইল নম্বর</span><strong id="cust-phone">—</strong></div>
+            <div class="info-item full"><span>ডেলিভারি ঠিকানা</span><strong id="cust-address">—</strong></div>
+          </div>
+        </div>
+
+        <div class="section" id="items-section" style="display:none;">
+          <h2>অর্ডারকৃত পণ্যসমূহ</h2>
+          <div class="items-list" id="items-list"></div>
+        </div>
+
+        <div class="totals">
+          <div class="total-row"><span>পণ্যের মূল্য (সাবটোটাল)</span><strong id="subtotal-val">৳০</strong></div>
+          <div class="total-row"><span>ডেলিভারি চার্জ</span><strong id="delivery-val">৳১০০</strong></div>
+          <div class="total-row grand"><span>সর্বমোট (ক্যাশ অন ডেলিভারি)</span><span id="total-val">৳০</span></div>
+        </div>
+
+        <div class="cod-note">
+          পণ্য হাতে পেয়ে দেখে তারপর মূল্য পরিশোধ করুন — <strong>কোনো অগ্রিম টাকা লাগবে না।</strong>
+        </div>
+
+        <div class="actions">
+          <a class="btn btn-whatsapp" id="wa-btn" href="#" target="_blank" rel="noopener noreferrer">হোয়াটসঅ্যাপে কনফার্ম করুন</a>
+          <button class="btn btn-outline" type="button" onclick="window.print()">রসিদ প্রিন্ট করুন</button>
+          <a class="btn btn-primary" href="/">হোম পেজে ফিরে যান</a>
+        </div>
+      </div>
+    </div>
+
+    <p class="footer-note">
+      যেকোনো প্রয়োজনে কল করুন: <a id="hotline-link" href="tel:+8801792250709">০১৭৯২-২৫০৭০৯</a> · <a href="/admin">এডমিন প্যানেল</a>
+    </p>
+  </div>
+
+  <script type="module">
+    import { formatBDT, toBnDigits } from '/public-defaults.js';
+
+    const raw = sessionStorage.getItem('lastOrder');
+    const rawItems = sessionStorage.getItem('lastOrderItems');
+    const rawMeta = sessionStorage.getItem('lastOrderMeta');
+
+    if (!raw) {
+      document.getElementById('order-view').style.display = 'none';
+      document.getElementById('empty-state').style.display = 'block';
+    } else {
+      let order = {};
+      let items = [];
+      let meta = {};
+      try { order = JSON.parse(raw) || {}; } catch {}
+      try { items = Array.isArray(order.items) ? order.items : JSON.parse(rawItems || '[]'); } catch {}
+      try { meta = JSON.parse(rawMeta || '{}') || {}; } catch {}
+
+      const ref = order.ref || meta.ref || 'SK-000000';
+      const subtotal = Number(meta.subtotal ?? order.subtotal) || 0;
+      const delivery = Number(meta.delivery ?? order.delivery) || 0;
+      const total = Number(meta.total ?? order.total) || (subtotal + delivery);
+      const supportPhone = meta.supportPhone || order.supportPhone || '01792250709';
+
+      document.getElementById('order-ref').textContent = ref;
+      document.getElementById('cust-name').textContent = order.name || '—';
+      document.getElementById('cust-phone').textContent = order.phone || '—';
+      document.getElementById('cust-address').textContent = order.address || '—';
+      document.getElementById('subtotal-val').textContent = formatBDT(subtotal);
+      document.getElementById('delivery-val').textContent = formatBDT(delivery);
+      document.getElementById('total-val').textContent = formatBDT(total);
+
+      const waDigits = supportPhone.startsWith('88') ? supportPhone : '88' + supportPhone.replace(/^0/, '0');
+      const waMsg = encodeURIComponent(`আসসালামু আলাইকুম! আমি সেরা গুড় থেকে অর্ডার করেছি।\nরেফারেন্স: ${ref}\nনাম: ${order.name || ''}\nমোট: ${formatBDT(total)}`);
+      document.getElementById('wa-btn').href = `https://wa.me/${waDigits}?text=${waMsg}`;
+
+      const hotline = document.getElementById('hotline-link');
+      hotline.href = `tel:+88${supportPhone.replace(/^(\+?88)/, '')}`;
+      hotline.textContent = toBnDigits(supportPhone);
+
+      if (Array.isArray(items) && items.length > 0) {
+        const list = document.getElementById('items-list');
+        items.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'item-row';
+          const left = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = item.name || item.productId;
+          left.appendChild(strong);
+          const metaSpan = document.createElement('small');
+          metaSpan.textContent = `${item.variant ? item.variant + ' · ' : ''}${toBnDigits(item.quantity)}টি`;
+          left.appendChild(metaSpan);
+          const right = document.createElement('strong');
+          right.textContent = formatBDT((Number(item.unitPrice) || 0) * (Number(item.quantity) || 1));
+          row.append(left, right);
+          list.appendChild(row);
+        });
+        document.getElementById('items-section').style.display = 'block';
+      }
+    }
+  </script>
+</body>
+</html>

@@ -73,15 +73,38 @@ app.get('/api/cache/events', (req, res) => {
   });
 });
 
-// Avoid exposing config/source artifacts as public static assets
+// Avoid exposing config/rules/source artifacts as public static assets
+const BLOCKED_PATHS = new Set([
+  '/server.js',
+  '/package.json',
+  '/package-lock.json',
+  '/bun.lock',
+  '/File.zip',
+  '/files_count.xml',
+  '/firestore.rules',
+  '/firebase-blueprint.json',
+  '/security_spec.md',
+  '/eslint.config.mjs',
+  '/firestore.rules.test.ts',
+]);
+
 app.use((req, res, next) => {
-  if (req.path === '/server.js' || req.path === '/package.json' || req.path === '/package-lock.json' || req.path === '/File.zip') {
+  if (BLOCKED_PATHS.has(req.path)) {
     return res.status(404).end();
   }
   next();
 });
 
-// Serve static assets (index.html, _next/, assets/, fonts/, uploads/, etc.)
+// Dedicated standalone routes for Admin Panel and Order Confirmation Receipt
+app.get(['/admin', '/admin/'], (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'admin.html'));
+});
+
+app.get(['/thank-you', '/thank-you/'], (req, res) => {
+  res.sendFile(path.join(ROOT_DIR, 'thank-you.html'));
+});
+
+// Serve static assets (index.html, _next/, assets/, fonts/, uploads/, firebase-applet-config.json, etc.)
 app.use(express.static(ROOT_DIR));
 
 // SPA / route fallback to index.html

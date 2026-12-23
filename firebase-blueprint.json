@@ -1,0 +1,243 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Date palm jaggery product displayed on the storefront catalog.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique product identifier matching document ID."
+        },
+        "slug": {
+          "type": "string",
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "URL-safe slug for the product."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name in Bengali."
+        },
+        "englishName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name in English."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Short product description."
+        },
+        "variant": {
+          "type": "string",
+          "maxLength": 60,
+          "description": "Weight or pack label (e.g. ১ কেজি)."
+        },
+        "price": {
+          "type": "number",
+          "description": "Selling price in BDT."
+        },
+        "costPrice": {
+          "type": "number",
+          "description": "Cost price in BDT for admin margin calculation."
+        },
+        "compareAtPrice": {
+          "type": "number",
+          "description": "Optional strikethrough comparison price in BDT."
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Relative asset path or HTTPS image URL."
+        },
+        "available": {
+          "type": "boolean",
+          "description": "Whether the product is in stock and orderable."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display ordering index."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["id", "slug", "name", "price", "variant", "image", "available", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer cash-on-delivery order containing PII restricted strictly to admins.",
+      "type": "object",
+      "properties": {
+        "orderRef": {
+          "type": "string",
+          "maxLength": 32,
+          "pattern": "^[A-Z0-9\\-]+$",
+          "description": "Human-readable order reference code (e.g. SK-8401)."
+        },
+        "customerName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Customer full name."
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20,
+          "pattern": "^(?:\\+?88)?01[3-9][0-9]{8}$",
+          "description": "Validated Bangladeshi mobile number."
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Full street/area delivery address."
+        },
+        "district": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional district name."
+        },
+        "thana": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Optional thana/upazila name."
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1-20) of ordered item objects."
+        },
+        "subtotal": {
+          "type": "number",
+          "description": "Sum of line item totals in BDT."
+        },
+        "delivery": {
+          "type": "number",
+          "description": "Delivery fee in BDT."
+        },
+        "total": {
+          "type": "number",
+          "description": "Grand total (subtotal + delivery) in BDT."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "shipped", "delivered", "cancelled"],
+          "description": "Fulfillment workflow status."
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 400,
+          "description": "Optional internal admin note."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        }
+      },
+      "required": ["orderRef", "customerName", "phone", "address", "items", "subtotal", "delivery", "total", "status", "createdAt", "updatedAt"]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Storefront configuration, branding, section toggles, delivery charge, and pixel settings.",
+      "type": "object",
+      "properties": {
+        "maintenance": {
+          "type": "boolean",
+          "description": "Maintenance mode toggle."
+        },
+        "deliveryCharge": {
+          "type": "number",
+          "description": "Nationwide cash-on-delivery fee in BDT."
+        },
+        "content": {
+          "type": "object",
+          "description": "Banner text, catalog title, logo URL, and support phone."
+        },
+        "branding": {
+          "type": "object",
+          "description": "Brand logo URL."
+        },
+        "sections": {
+          "type": "object",
+          "description": "Visibility toggles for storefront sections."
+        },
+        "integrations": {
+          "type": "object",
+          "description": "Optional Meta and TikTok pixel settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last update timestamp."
+        },
+        "updatedBy": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "UID of admin who last updated settings."
+        }
+      },
+      "required": ["maintenance", "deliveryCharge", "content", "sections", "updatedAt", "updatedBy"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin record allowing access to orders, product CRUD, and store settings.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified Google account email."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name of the admin."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Admin role marker."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        }
+      },
+      "required": ["email", "role", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly readable jaggery catalog managed exclusively by admins."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII; public create with strict schema validation, read/list/update/delete restricted to admins."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront settings document (`store`); public get on `store`, all writes restricted to admins."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Admin RBAC registry; self-get allowed for auth check, list and all writes restricted to existing admins."
+    }
+  }
+}
