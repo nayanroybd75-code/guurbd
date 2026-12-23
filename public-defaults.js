@@ -105,7 +105,7 @@ export const DEFAULT_SETTINGS = {
   maintenance: false,
   deliveryCharge: 100,
   content: {
-    bannerText: 'শীতের খাঁটি খেজুরের গুড় · সারা দেশে ক্যাশ অন ডেলিভারি ৳১০০',
+    bannerText: 'খাঁটি খেজুরের রস থেকে তৈরি পাটালি ও ঝোলা গুড় — সারা দেশে ক্যাশ অন ডেলিভারি!',
     catalogTitle: 'শীতের ছয় গুড়',
     mainLogo: 'uploads/seraguur-removebg-preview_1794826094835.png',
     supportPhone: '01792250709',
@@ -114,7 +114,7 @@ export const DEFAULT_SETTINGS = {
     logoUrl: 'uploads/seraguur-removebg-preview_1794826094835.png',
   },
   sections: {
-    topBanner: false,
+    topBanner: true,
     hero: true,
     kuasha: true,
     about: true,

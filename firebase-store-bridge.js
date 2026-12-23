@@ -13,6 +13,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-firestore.js';
 import {
   DEFAULT_PRODUCTS,
+  DEFAULT_SETTINGS,
   OperationType,
   handleFirestoreError,
   normalizePhone,
@@ -84,17 +85,29 @@ async function loadSettingsFromDb(force = false) {
     const { db } = await initFirebase();
     const snap = await getDoc(doc(db, 'settings', 'store'));
     if (!snap.exists()) {
-      cachedSettings = null;
-      return null;
+      cachedSettings = DEFAULT_SETTINGS;
+      return DEFAULT_SETTINGS;
     }
     const data = snap.data();
     cachedSettings = {
       maintenance: Boolean(data.maintenance),
       deliveryCharge: typeof data.deliveryCharge === 'number' ? data.deliveryCharge : 100,
-      content: data.content || {},
-      branding: data.branding || {},
-      sections: data.sections || {},
-      integrations: data.integrations || {},
+      content: {
+        ...DEFAULT_SETTINGS.content,
+        ...(data.content || {}),
+      },
+      branding: {
+        ...DEFAULT_SETTINGS.branding,
+        ...(data.branding || {}),
+      },
+      sections: {
+        ...DEFAULT_SETTINGS.sections,
+        ...(data.sections || {}),
+      },
+      integrations: {
+        ...DEFAULT_SETTINGS.integrations,
+        ...(data.integrations || {}),
+      },
     };
     if (data.updatedAt && typeof data.updatedAt.toMillis === 'function') {
       cacheVersion = String(data.updatedAt.toMillis());
@@ -106,7 +119,7 @@ async function loadSettingsFromDb(force = false) {
     } catch {
       // Fallback to bundled defaults
     }
-    return null;
+    return DEFAULT_SETTINGS;
   }
 }
 

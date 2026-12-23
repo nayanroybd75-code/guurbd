@@ -15,7 +15,33 @@ app.use(express.json());
 // Lightweight mock API endpoints matching the prebuilt frontend's requests
 // Returns ok:true with null settings so the frontend keeps its bundled defaults
 app.get('/api/settings', (req, res) => {
-  res.json({ ok: true, settings: null });
+  res.json({
+    ok: true,
+    settings: {
+      maintenance: false,
+      deliveryCharge: 100,
+      content: {
+        bannerText: 'খাঁটি খেজুরের রস থেকে তৈরি পাটালি ও ঝোলা গুড় — সারা দেশে ক্যাশ অন ডেলিভারি!',
+        catalogTitle: 'শীতের ছয় গুড়',
+        mainLogo: 'uploads/seraguur-removebg-preview_1794826094835.png',
+        supportPhone: '01792250709',
+      },
+      branding: {
+        logoUrl: 'uploads/seraguur-removebg-preview_1794826094835.png',
+      },
+      sections: {
+        topBanner: true,
+        hero: true,
+        kuasha: true,
+        about: true,
+        quality: true,
+      },
+      integrations: {
+        meta: { enabled: false, pixelId: '' },
+        tiktok: { enabled: false, pixelId: '' },
+      },
+    },
+  });
 });
 
 // Returns an empty list so the frontend keeps its bundled product catalog
