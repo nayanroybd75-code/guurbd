@@ -1452,7 +1452,18 @@ async function persistSettings(localObj, triggerBtn, successMsg) {
     showToast(successMsg, 'ok');
   } catch (err) {
     console.error('Settings save error:', err);
-    showToast('সংরক্ষণ করতে সমস্যা হয়েছে। অনুগ্রহ করে সব ইনপুট ও ইন্টারনেট সংযোগ পরীক্ষা করুন।', 'err');
+    const code = String(err?.code || '');
+    let msg = 'সংরক্ষণ করতে সমস্যা হয়েছে।';
+    if (code === 'permission-denied') {
+      msg = 'সংরক্ষণের অনুমতি পাওয়া যায়নি (permission-denied)। অনুগ্রহ করে প্রধান এডমিন অ্যাকাউন্টে আছেন কিনা নিশ্চিত করুন।';
+    } else if (code === 'unavailable') {
+      msg = 'ডাটাবেজের সাথে সংযোগ করা যায়নি। ইন্টারনেট সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।';
+    } else if (code === 'resource-exhausted') {
+      msg = 'ডাটাবেজের দৈনিক কোটা পূর্ণ হয়েছে (Quota exceeded)।';
+    } else if (code) {
+      msg = `সংরক্ষণ করতে সমস্যা হয়েছে (${code})।`;
+    }
+    showToast(msg, 'err');
   } finally {
     if (btn) btn.disabled = false;
   }

@@ -97,185 +97,89 @@ service cloud.firestore {
         && (!('pixelId' in cfg) || (cfg.pixelId is string && cfg.pixelId.size() <= 64));
     }
 
-    function isOptStr(m, k, maxLen) {
-      return !(k in m) || (m[k] is string && m[k].size() <= maxLen);
+    function isValidColorVal(v) {
+      return v is string && v.matches('^$|^#[0-9a-fA-F]{3,8}$');
     }
 
-    function isOptBool(m, k) {
-      return !(k in m) || m[k] is bool;
-    }
-
-    function isOptColor(m, k) {
-      return !(k in m) || (m[k] is string && m[k].size() <= 9 && (m[k].size() == 0 || m[k].matches('^#[0-9a-fA-F]{3,8}$')));
-    }
-
-    function isOptNum(m, k, minV, maxV) {
-      return !(k in m) || (m[k] is number && m[k] >= minV && m[k] <= maxV);
+    function isValidNumRange(v, minV, maxV) {
+      return v is number && v >= minV && v <= maxV;
     }
 
     function isValidThemeCfg(t) {
       return t is map
         && t.keys().hasOnly(['preset', 'primaryColor', 'accentColor', 'bgColor', 'surfaceColor', 'inkColor', 'mutedColor', 'footerBg', 'ctaBg', 'ctaText', 'fontFamily', 'headingFont', 'buttonRadius'])
-        && isOptStr(t, 'preset', 40)
-        && isOptColor(t, 'primaryColor')
-        && isOptColor(t, 'accentColor')
-        && isOptColor(t, 'bgColor')
-        && isOptColor(t, 'surfaceColor')
-        && isOptColor(t, 'inkColor')
-        && isOptColor(t, 'mutedColor')
-        && isOptColor(t, 'footerBg')
-        && isOptColor(t, 'ctaBg')
-        && isOptColor(t, 'ctaText')
-        && isOptStr(t, 'fontFamily', 80)
-        && isOptStr(t, 'headingFont', 80)
-        && isOptNum(t, 'buttonRadius', 0, 999);
+        && isValidColorVal(t.get('primaryColor', ''))
+        && isValidColorVal(t.get('accentColor', ''))
+        && isValidColorVal(t.get('bgColor', ''))
+        && isValidColorVal(t.get('surfaceColor', ''))
+        && isValidColorVal(t.get('inkColor', ''))
+        && isValidColorVal(t.get('mutedColor', ''))
+        && isValidColorVal(t.get('footerBg', ''))
+        && isValidColorVal(t.get('ctaBg', ''))
+        && isValidColorVal(t.get('ctaText', ''))
+        && isValidNumRange(t.get('buttonRadius', 0), 0, 999);
     }
 
     function isValidBannerCfg(b) {
       return b is map
         && b.keys().hasOnly(['bgColor', 'textColor', 'sepColor', 'separator', 'speedSec', 'fontSize', 'sticky'])
-        && isOptColor(b, 'bgColor')
-        && isOptColor(b, 'textColor')
-        && isOptColor(b, 'sepColor')
-        && isOptStr(b, 'separator', 10)
-        && isOptNum(b, 'speedSec', 6, 80)
-        && isOptNum(b, 'fontSize', 10, 22)
-        && isOptBool(b, 'sticky');
+        && isValidColorVal(b.get('bgColor', ''))
+        && isValidColorVal(b.get('textColor', ''))
+        && isValidColorVal(b.get('sepColor', ''))
+        && isValidNumRange(b.get('speedSec', 24), 6, 80)
+        && isValidNumRange(b.get('fontSize', 13), 10, 22)
+        && b.get('sticky', false) is bool;
     }
 
     function isValidHeroCfg(h) {
       return h is map
         && h.keys().hasOnly(['logoWidth', 'subtitle', 'ctaText', 'ctaUrl', 'note', 'videoUrl', 'hideVideo', 'showBadge', 'badgeText'])
-        && isOptNum(h, 'logoWidth', 60, 320)
-        && isOptStr(h, 'subtitle', 200)
-        && isOptStr(h, 'ctaText', 80)
-        && isOptStr(h, 'ctaUrl', 200)
-        && isOptStr(h, 'note', 160)
-        && isOptStr(h, 'videoUrl', 300)
-        && isOptBool(h, 'hideVideo')
-        && isOptBool(h, 'showBadge')
-        && isOptStr(h, 'badgeText', 100);
-    }
-
-    function isValidCatalogCfg(c) {
-      return c is map
-        && c.keys().hasOnly(['subtitle', 'journeyTitle', 'journeySub'])
-        && isOptStr(c, 'subtitle', 220)
-        && isOptStr(c, 'journeyTitle', 80)
-        && isOptStr(c, 'journeySub', 80);
-    }
-
-    function isValidAboutCfg(a) {
-      return a is map
-        && a.keys().hasOnly(['heading', 'body', 'location', 'recipeBrand', 'recipeAddress', 'recipeTitle', 'recipeFooter', 'recipeTotal'])
-        && isOptStr(a, 'heading', 120)
-        && isOptStr(a, 'body', 600)
-        && isOptStr(a, 'location', 120)
-        && isOptStr(a, 'recipeBrand', 100)
-        && isOptStr(a, 'recipeAddress', 160)
-        && isOptStr(a, 'recipeTitle', 120)
-        && isOptStr(a, 'recipeFooter', 80)
-        && isOptStr(a, 'recipeTotal', 100);
-    }
-
-    function isValidCheckoutCfg(co) {
-      return co is map
-        && co.keys().hasOnly(['heading', 'subtitle', 'serialLabel', 'serialNo', 'pickTitle', 'pickNote', 'submitText', 'policyTitle', 'signoffTop', 'signoffBrand', 'whatsappOrderText'])
-        && isOptStr(co, 'heading', 100)
-        && isOptStr(co, 'subtitle', 120)
-        && isOptStr(co, 'serialLabel', 40)
-        && isOptStr(co, 'serialNo', 20)
-        && isOptStr(co, 'pickTitle', 120)
-        && isOptStr(co, 'pickNote', 120)
-        && isOptStr(co, 'submitText', 80)
-        && isOptStr(co, 'policyTitle', 100)
-        && isOptStr(co, 'signoffTop', 80)
-        && isOptStr(co, 'signoffBrand', 80)
-        && isOptStr(co, 'whatsappOrderText', 240);
-    }
-
-    function isValidFooterCfg(f) {
-      return f is map
-        && f.keys().hasOnly(['tagline', 'callLabel', 'callDisplay', 'whatsappLabel', 'whatsappSub', 'trustText', 'trustSub', 'copyrightText', 'creditName', 'creditUrl', 'privacyUrl', 'refundUrl', 'termsUrl', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'showCredit', 'showFloatingWa'])
-        && isOptStr(f, 'tagline', 220)
-        && isOptStr(f, 'callLabel', 80)
-        && isOptStr(f, 'callDisplay', 40)
-        && isOptStr(f, 'whatsappLabel', 80)
-        && isOptStr(f, 'whatsappSub', 80)
-        && isOptStr(f, 'trustText', 100)
-        && isOptStr(f, 'trustSub', 100)
-        && isOptStr(f, 'copyrightText', 180)
-        && isOptStr(f, 'creditName', 80)
-        && isOptStr(f, 'creditUrl', 300)
-        && isOptStr(f, 'privacyUrl', 300)
-        && isOptStr(f, 'refundUrl', 300)
-        && isOptStr(f, 'termsUrl', 300)
-        && isOptStr(f, 'facebookUrl', 300)
-        && isOptStr(f, 'instagramUrl', 300)
-        && isOptStr(f, 'youtubeUrl', 300)
-        && isOptBool(f, 'showCredit')
-        && isOptBool(f, 'showFloatingWa');
-    }
-
-    function isValidStickyCfg(st) {
-      return st is map
-        && st.keys().hasOnly(['label', 'priceText', 'ctaText'])
-        && isOptStr(st, 'label', 100)
-        && isOptStr(st, 'priceText', 60)
-        && isOptStr(st, 'ctaText', 60);
-    }
-
-    function isValidSeoCfg(seo) {
-      return seo is map
-        && seo.keys().hasOnly(['title', 'description', 'faviconUrl'])
-        && isOptStr(seo, 'title', 140)
-        && isOptStr(seo, 'description', 300)
-        && isOptStr(seo, 'faviconUrl', 300);
+        && isValidNumRange(h.get('logoWidth', 140), 60, 320)
+        && h.get('hideVideo', false) is bool
+        && h.get('showBadge', false) is bool;
     }
 
     function isValidCustomization(c) {
       return c is map
         && c.keys().hasOnly(['theme', 'banner', 'hero', 'catalog', 'about', 'checkout', 'footer', 'stickyBar', 'seo', 'customCss'])
-        && (!('theme' in c) || isValidThemeCfg(c.theme))
-        && (!('banner' in c) || isValidBannerCfg(c.banner))
-        && (!('hero' in c) || isValidHeroCfg(c.hero))
-        && (!('catalog' in c) || isValidCatalogCfg(c.catalog))
-        && (!('about' in c) || isValidAboutCfg(c.about))
-        && (!('checkout' in c) || isValidCheckoutCfg(c.checkout))
-        && (!('footer' in c) || isValidFooterCfg(c.footer))
-        && (!('stickyBar' in c) || isValidStickyCfg(c.stickyBar))
-        && (!('seo' in c) || isValidSeoCfg(c.seo))
-        && isOptStr(c, 'customCss', 4000);
+        && isValidThemeCfg(c.get('theme', {}))
+        && isValidBannerCfg(c.get('banner', {}))
+        && isValidHeroCfg(c.get('hero', {}))
+        && c.get('catalog', {}) is map
+        && c.get('catalog', {}).keys().hasOnly(['subtitle', 'journeyTitle', 'journeySub'])
+        && c.get('about', {}) is map
+        && c.get('about', {}).keys().hasOnly(['heading', 'body', 'location', 'recipeBrand', 'recipeAddress', 'recipeTitle', 'recipeFooter', 'recipeTotal'])
+        && c.get('checkout', {}) is map
+        && c.get('checkout', {}).keys().hasOnly(['heading', 'subtitle', 'serialLabel', 'serialNo', 'pickTitle', 'pickNote', 'submitText', 'policyTitle', 'signoffTop', 'signoffBrand', 'whatsappOrderText'])
+        && c.get('footer', {}) is map
+        && c.get('footer', {}).keys().hasOnly(['tagline', 'callLabel', 'callDisplay', 'whatsappLabel', 'whatsappSub', 'trustText', 'trustSub', 'copyrightText', 'creditName', 'creditUrl', 'privacyUrl', 'refundUrl', 'termsUrl', 'facebookUrl', 'instagramUrl', 'youtubeUrl', 'showCredit', 'showFloatingWa'])
+        && c.get('footer', {}).get('showCredit', true) is bool
+        && c.get('footer', {}).get('showFloatingWa', true) is bool
+        && c.get('stickyBar', {}) is map
+        && c.get('stickyBar', {}).keys().hasOnly(['label', 'priceText', 'ctaText'])
+        && c.get('seo', {}) is map
+        && c.get('seo', {}).keys().hasOnly(['title', 'description', 'faviconUrl'])
+        && c.get('customCss', '') is string && c.get('customCss', '').size() <= 4000;
     }
 
     function isValidStoreSettings(data) {
       return data.keys().hasAll(['maintenance', 'deliveryCharge', 'content', 'sections', 'updatedAt', 'updatedBy'])
         && data.keys().hasOnly(['maintenance', 'deliveryCharge', 'content', 'branding', 'sections', 'customization', 'integrations', 'updatedAt', 'updatedBy'])
         && data.maintenance is bool
-        && data.deliveryCharge is number && data.deliveryCharge >= 0 && data.deliveryCharge <= 5000
+        && isValidNumRange(data.deliveryCharge, 0, 5000)
         && data.content is map
         && data.content.keys().hasOnly(['bannerText', 'catalogTitle', 'mainLogo', 'supportPhone'])
-        && isOptStr(data.content, 'bannerText', 200)
-        && isOptStr(data.content, 'catalogTitle', 120)
-        && isOptStr(data.content, 'mainLogo', 300)
-        && isOptStr(data.content, 'supportPhone', 30)
+        && data.content.get('bannerText', '') is string && data.content.get('bannerText', '').size() <= 200
+        && data.content.get('catalogTitle', '') is string && data.content.get('catalogTitle', '').size() <= 120
+        && data.content.get('mainLogo', '') is string && data.content.get('mainLogo', '').size() <= 300
+        && data.content.get('supportPhone', '') is string && data.content.get('supportPhone', '').size() <= 30
         && (!('branding' in data) || (
           data.branding is map
           && data.branding.keys().hasOnly(['logoUrl'])
-          && isOptStr(data.branding, 'logoUrl', 300)
+          && data.branding.get('logoUrl', '') is string && data.branding.get('logoUrl', '').size() <= 300
         ))
         && data.sections is map
         && data.sections.keys().hasOnly(['topBanner', 'hero', 'kuasha', 'journey', 'catalog', 'about', 'quality', 'checkout', 'footer', 'stickyBar'])
-        && isOptBool(data.sections, 'topBanner')
-        && isOptBool(data.sections, 'hero')
-        && isOptBool(data.sections, 'kuasha')
-        && isOptBool(data.sections, 'journey')
-        && isOptBool(data.sections, 'catalog')
-        && isOptBool(data.sections, 'about')
-        && isOptBool(data.sections, 'quality')
-        && isOptBool(data.sections, 'checkout')
-        && isOptBool(data.sections, 'footer')
-        && isOptBool(data.sections, 'stickyBar')
         && (!('customization' in data) || isValidCustomization(data.customization))
         && (!('integrations' in data) || (
           data.integrations is map
