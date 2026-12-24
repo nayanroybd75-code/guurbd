@@ -37,7 +37,7 @@ const originalFetch = (window.__SK_ORIG_FETCH__ || window.fetch).bind(window);
 let firebaseReadyPromise = null;
 let cachedProducts = null;
 let cachedSettings = null;
-let cacheVersion = '1';
+let cacheVersion = '1'; // Must match server.js /api/cache/events SSE version to avoid 5s refresh loop
 
 function makeJsonResponse(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -104,9 +104,6 @@ async function loadSettingsFromDb(force = false) {
     }
     const data = snap.data();
     cachedSettings = mergeSettings(data);
-    if (data.updatedAt && typeof data.updatedAt.toMillis === 'function') {
-      cacheVersion = String(data.updatedAt.toMillis());
-    }
     try {
       localStorage.setItem('serakhabar_admin_settings', JSON.stringify(cachedSettings));
     } catch { /* ignore */ }

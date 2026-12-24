@@ -91,6 +91,7 @@ app.get('/api/cache/events', (req, res) => {
   res.setHeader('Content-Type', 'text/event-stream');
   res.setHeader('Cache-Control', 'no-cache');
   res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
   res.flushHeaders?.();
   res.write(`data: ${JSON.stringify({ version: '1' })}\n\n`);
 
